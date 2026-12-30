@@ -81,6 +81,8 @@ test; see @.claude/rules/authoring-skills-and-agents.md. Before any commit:
 - `.claude/scripts/check-context-budget.sh` — hard fail when the always-loaded surface (skill
   descriptions + agent roster lines + the SessionStart injection) exceeds the committed token
   budget. Cheap; run it every time. SKILL.md bodies are reported, not gated.
+- `.claude/scripts/check-skill-size.sh` — hard fail when a SKILL.md reaches 20,000 bytes, where
+  Claude Code cuts it off after a compaction. Free and offline; run it every time.
 - `plugins/joe-magic-bootstrap` has its own, identical validation gate:
   `claude plugin validate plugins/joe-magic-bootstrap`, run against its own plugin root, plus
   `.claude/scripts/verify-skills-load.sh --plugin-dir plugins/joe-magic-bootstrap`.
@@ -118,6 +120,7 @@ Before commit: `betterleaks git --pre-commit --staged --redact` (hard fail) ·
 `claude plugin validate plugins/joe-magic-design` ·
 `claude plugin validate plugins/joe-magic-sonar` ·
 `.claude/scripts/check-context-budget.sh` (always-loaded token budget) ·
+`.claude/scripts/check-skill-size.sh` (every SKILL.md under 20,000 bytes) ·
 `.claude/scripts/verify-skills-load.sh` (every skill loads; billed, so run it deliberately).
 No markdown/shell/JS linters wired — upstream lints only its evals/, which is a gitignored clone
 of a separate repo this fork does not carry (docs/adr/006-defer-behavioral-evals.md).
