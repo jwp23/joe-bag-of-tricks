@@ -334,7 +334,7 @@ this session's context, which already carries the whole finished branch.
 ## Integration
 
 **Called by:**
-- **subagent-driven-development** (Step 7) - After all tasks complete
+- **subagent-driven-development** (Finish) - After all tasks complete
 - **executing-plans** (Finish) - After the final whole-branch review is clean
 
 **Dispatches:**

@@ -47,6 +47,11 @@ scopes to code test suites; it is not a licence to skip that.
   NEVER estimate these counts with tiktoken or chars/4 — OpenAI tokenizers undercount Claude
   markdown. Needs the `anthropic` Python SDK and an `ant auth login` profile; a set (even empty)
   `ANTHROPIC_API_KEY` shadows that profile — check with `ant auth status`.
+- `.claude/scripts/check-skill-size.sh` — skill-size gate. Hard fail when any SKILL.md reaches 20,000
+  bytes: after a compaction Claude Code re-attaches a skill cut off at 20,000 characters, so later
+  text is lost to the session. Move step-specific text to `references/`; see
+  `../../docs/decisions/skills-under-20000-bytes.md`. `--plugin-dir <plugin root>` checks another
+  plugin. No network, no model calls.
 - `betterleaks git --pre-commit --staged --redact` — secret scan. Hard fail.
 
 ## Before a Sync, and Before Any PR That Touches a Skill

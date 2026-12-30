@@ -220,7 +220,7 @@ Subagent (general-purpose):
   package to (`bash scripts/review-package BASE HEAD` prints the unique path it
   wrote; the package never enters the controller's context)
 - `[REVIEW_FILE]` — REQUIRED: the path this reviewer writes its full report
-  to (brief `…-brief.md` → review `…-review.md`, per SKILL.md's Reviewer
+  to (brief `…-brief.md` → review `…-review.md`, per references/reviewing.md's Reviewer
   return contract)
 
 **Reviewer returns:** Spec Compliance verdict (✅/❌/⚠️), Task quality

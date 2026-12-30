@@ -20,3 +20,6 @@ not of tiers — an orchestrator on the top tier is as blind to its own gaps as 
 mid-tier model, so never escalate because a call *feels* hard. Escalate when one of the
 trigger table's conditions fires, each detectable by counting or comparing — see SKILL.md's
 Model Selection section for the fire-conditions themselves.
+
+**Reviewer tiers.** `"haiku" | "sonnet" | "opus"` is the reviewer tier list, not the Agent
+tool's full set — the session's roster may offer higher tiers.
