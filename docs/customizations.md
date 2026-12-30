@@ -235,6 +235,12 @@ PR #6). If a future `server.cjs` re-port re-raises them, re-accept rather than "
   wherever the platform installs it (brew vs apt paths differ); hardcoding an absolute `dot` path
   would break it everywhere but one machine, and the same-design upstream code does the same.
   Accepted (2026-08-13, PR #25).
+- **S7677** error message not sent to stderr (`start-server.sh`, the missing-flag-value and
+  `--project-dir` errors added at v7.1.0) — the script reports every result, errors included, as JSON
+  on stdout, and its caller reads it there. Upstream's code. Accepted (2026-12-29, PR #121).
+- **S9449** `transition: all` (`frame-template.html`, two rules) — style only, unchanged from
+  upstream; naming the properties would add merge surface for no visible gain. Accepted
+  (2026-12-29, PR #121).
 
 ## Dropped upstream paths (never carried; skip on every sync)
 
