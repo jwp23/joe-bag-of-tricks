@@ -16,22 +16,24 @@ invoke it by name, just describe what you want:
 > "I want to add rate limiting to the API — right now a bad client can hammer an endpoint with
 > no backoff."
 
-Brainstorming asks clarifying questions one at a time, proposes 2-3 approaches with trade-offs,
-and presents a design in sections — approving each section as you go. When you approve, it
-writes (or updates) a living design doc in `docs/designs/<topic>.md`, self-reviews it, asks you
-to review it once more, then creates a bd **epic** decomposed into **feature**/**bug** children
-— the epic's `--design` field carries the requirements, acceptance criteria, and trade-offs for
-this change. It shows you the decomposition and asks if it looks right.
+Brainstorming reads the relevant code first, then asks only the questions whose answers would
+change what gets built, one at a time. It lays out the approaches with trade-offs, and you pick
+one. What happens next depends on the size of the work:
 
-Once you approve the hierarchy, you say:
+- **A change it can show whole** (a fix, a tweak): you say yes to the shown change, and it
+  makes it. No design doc, no bd hierarchy, no plan.
+- **A small change** to an existing flow: it writes the design on one bd task, you approve it,
+  and it builds that task test-first.
+- **A project:** it writes (or updates) a living design doc in `docs/designs/<topic>.md`, has a
+  fresh subagent check that a builder could plan from it, and asks for your approval. Then it
+  creates a bd **epic** with **feature**/**bug** children — the epic's `--design` field carries
+  the requirements, acceptance criteria, and trade-offs for this change — and asks if the
+  decomposition looks right.
 
-> "Plan it."
-
-That hands off to writing-plans, which walks each feature/bug and creates **task** beads under
-it — each one with the exact files to touch, the TDD steps, and code snippets, sized so a fresh
-subagent with no other context could execute it. It self-reviews the whole hierarchy against the
-spec before handing back to you: "Tasks created under epic `<epic-id>`. Moving to
-subagent-driven execution."
+Once you approve a project's hierarchy, writing-plans takes over. It walks each feature/bug and
+creates **task** beads under it — each one with the exact files to touch, the TDD steps, and code
+snippets, sized so a fresh subagent with no other context could execute it. It self-reviews the
+whole hierarchy against the spec, then asks you to review it and choose how to execute it.
 
 ## 2. The Execution Fork
 
@@ -45,6 +47,9 @@ Now you decide how the epic's tasks get built. The deciding question is dependen
 They compose: a planned epic's independent tasks can each be handed to a parallel-dispatch
 batch, and inside each batch item, subagent-driven-development's task loop still governs how
 that one item gets built.
+
+You can also choose **native execution** (executing-plans): your session implements the tasks
+itself, in order, with one final whole-branch review instead of one per task.
 
 **Sequential (single branch):** you say something like
 
@@ -104,6 +109,7 @@ where a role's work profile diverges from the medium baseline:
 | `implementer-mechanical` | haiku | low | Clear spec, 1-2 files, plan provides code snippets — transcription plus testing. |
 | `implementer` | sonnet | medium | Default tier: multi-file coordination, message passing, pattern matching. |
 | `implementer-complex` | opus | high | Design judgment, broad codebase understanding — also the SDD round-4/5 escalation target. |
+| `debugger` | opus | high | Root-cause diagnosis of bug tasks and failing gates, whatever the diff size. |
 | `pr-merger` | haiku | low | Mechanical `gh` operations: squash merge, pull main, verify CI. |
 | `coderabbit-reviewer` | sonnet | low | Evaluate and apply a fixed suggestion list. |
 | `branch-shepherd` | sonnet | medium | Delivery-tail orchestration: CI fix loop, conflict reconciliation, sequencing a branch train. |
