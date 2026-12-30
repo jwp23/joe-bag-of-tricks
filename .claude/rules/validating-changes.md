@@ -58,8 +58,7 @@ scopes to code test suites; it is not a licence to skip that.
 `.claude/scripts/check-vendored-drift.sh` — proves every skill classified `vendored` is still
 byte-identical to `obra/superpowers` at the **Last synced** ref in `docs/customizations.md`. A
 `vendored` file is taken to upstream head wholesale by the next sync, so a fork edit that lands
-while the row still says `vendored` gets silently wiped — that already happened once
-(`dispatching-parallel-agents/SKILL.md`, caught by hand). Hard fail: it names each drifted file,
+while the row still says `vendored` gets silently wiped. Hard fail: it names each drifted file,
 shows the drift size (`--diff` for the full unified diff), and exits non-zero. It does **not**
 judge whether the drift was intentional — you decide reclassify-to-`patched` vs. revert.
 
@@ -88,17 +87,13 @@ It shares its counting core, `.claude/scripts/count-tokens.py`, with the budget 
 `.claude/scripts/extract-agent-transcripts.sh` — pulls the evidence slice for `branch-shepherd`,
 `pr-merger`, or any `--agent` pattern out of `~/.claude/projects` and writes one JSONL per run
 plus an `INDEX.md`. Transcripts are **per-machine**: a repo developed on another computer leaves
-no trace here, and a run's absence from a local scan is not evidence it did not happen — that
-mistake produced a confidently wrong root-cause narrative in the v1.9.4 investigation.
+no trace here, and a run's absence from a local scan is not evidence it did not happen.
 
 Output is the original JSON lines, filtered, so findings stay quotable and checkable rather than
 arriving as somebody's summary. It keeps the whole conversation spine and drops only host
 bookkeeping, bounding size by truncating strings over `--max-len` instead of guessing which
-entries matter — an earlier keep-list silently dropped the one foreground `gh pr checks --watch`
-call that proved an agent had complied. `--list` finds runs without writing; `--full` copies whole
+entries matter. `--list` finds runs without writing; `--full` copies whole
 subagent transcripts.
-
-Measured on 15 local runs: ~1.3 MB total, against source transcripts many times that.
 
 **The output is unredacted by construction** — transcripts carry command output, environment
 dumps, and file contents. Run `betterleaks dir <out> --redact` before it leaves the machine. The

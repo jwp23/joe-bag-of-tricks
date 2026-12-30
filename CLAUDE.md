@@ -49,7 +49,7 @@ Plugin spec: https://code.claude.com/docs/en/plugins · Upstream: github.com/obr
 ## Upstream Sync
 IMPORTANT: NEVER edit an upstream file to express a divergent workflow. Classify every
 modified file in docs/customizations.md as vendored / patched / replaced.
-- Sync a release: invoke /upstream-sync (tag-merge, diff-driven classification, resolution)
+- Sync a release: Joe runs /upstream-sync (tag-diff, diff-driven classification, hand-port)
 - `patched` files diff-merge; `replaced` files are watch-and-port-by-hand, never auto-merged
 - Classify by the git diff, NOT memory — a file may diverge for more than one reason
 
@@ -138,8 +138,7 @@ job. This is steady state (identical on every merge commit), so never treat it a
 never poll a merge commit waiting for it to settle — it will not. Judge CI by the PR's gate.
 
 ## Reference Documents
-IMPORTANT: Before starting any task, identify which docs below are relevant and read them
-first. Load the full context before making changes.
+Read a doc below before doing the work its "Read when" describes.
 - docs/customizations.md — Read before any sync or before editing an inherited file.
   Per-file manifest: vendored/patched/replaced, with source, license, and reason(s).
 - docs/upstream-sync.md — Read when syncing an upstream release. Full no-remote tag-diff/port
