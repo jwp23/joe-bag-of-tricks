@@ -1,7 +1,7 @@
 # Model Selection: Rationale
 
-Prose supporting the tier-selection table and escalation ladder in SKILL.md's Model Selection
-section. The table and the fire-conditions themselves are the operative rules and stay resident
+Prose supporting the tier-selection table and escalation triggers in SKILL.md's Model Selection
+section (the ladder itself is in fix-loop.md and handling-reports.md). The table and the fire-conditions themselves are the operative rules and stay resident
 — this file is why they're set that way, not a decision point a controller needs mid-run.
 
 **Most implementation tasks are mechanical when the plan is well-specified.** Plans from writing-plans include code snippets, file paths, and acceptance criteria — enough context for `implementer-mechanical` to succeed.

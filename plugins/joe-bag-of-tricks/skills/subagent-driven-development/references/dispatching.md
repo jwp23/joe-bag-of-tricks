@@ -15,7 +15,10 @@ diffs need it.
   brief path, introduced as "read this first — it is your requirements, with
   the exact values to use verbatim"; (3) interfaces and decisions from earlier
   tasks that the brief cannot know; (4) your resolution of any ambiguity you
-  noticed in the brief; (5) the report-file path and report contract. Exact
+  noticed in the brief; (5) the governing
+  decisions for this task — its design, plus the paths of recorded decisions
+  that bear on it (escalation.md); (6) the report-file path and report
+  contract. Exact
   values (numbers, magic strings, signatures, test cases) appear only in the
   brief. Never make a subagent read bd issues directly.
 - **Report file:** name the implementer's report file after the brief

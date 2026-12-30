@@ -11,7 +11,7 @@ Before the loop starts, three routes leave it immediately:
   whole-branch review at the closed tasks under the epic (`bd show <task-id>`)
   so it can triage which must be fixed before merge. A roll-up nobody reads is
   a silent discard. Minor findings never enter the loop.
-- A mechanical-tier reviewer's self-fixed trivial item (see Review the task)
+- A mechanical-tier reviewer's self-fixed trivial item (see reviewing.md)
   leaves the loop immediately too — it arrives already fixed and committed,
   not as an open finding, so there is nothing left for a fix dispatch to do.
   Record it on the task bead the same way as a Minor
@@ -23,6 +23,11 @@ Before the loop starts, three routes leave it immediately:
   escalation.md), and record the ruling as a `bd note` before you act on it. Do
   not dismiss the finding because the plan mandates it, and do not dispatch
   a fix that contradicts the plan without a recorded ruling.
+
+**If the next task was already dispatched over this review** (its bead carries
+an `Overlap:` note), read the "If N's review then opens findings" part of
+[batching-and-overlap.md](batching-and-overlap.md) before round 1: you wait for
+that implementer to report before any fix, and FIX_BASE is different.
 
 Everything else enters the loop. A fix round is one fix dispatch plus one
 scoped re-review. Five rounds maximum per task:

@@ -7,7 +7,7 @@ description: Use when executing implementation plans with independent tasks in t
 
 Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
 
-**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
+**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need.
 
 **Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
 
@@ -43,7 +43,7 @@ your human partner chose native execution, or there is no subagent tool, use
 executing-plans.
 
 Compared with native execution, every task gets a fresh context and its own
-review, and you pay for both. bd conventions and workspace are the same.
+review, and you pay for both.
 
 ## The Process
 
@@ -55,29 +55,32 @@ digraph process {
         label="Per Task";
         claim [label="Claim task: bd update <task-id> --claim; record BASE; task-brief <task-id>"];
         implement [label="Dispatch implementer agent (./implementer-prompt.md); it writes a report file"];
-        answer [label="Question or non-DONE status: read references/handling-reports.md"];
+        answer [label="Answer it, or for a status read references/handling-reports.md"];
         beads [label="Create beads for discovered work"];
         review [label="review-package BASE HEAD; dispatch task reviewer (./task-reviewer-prompt.md)"];
         ok [label="Spec OK and quality approved?" shape=diamond];
         fix [label="Fix loop, 5 rounds max: read references/fix-loop.md before every round"];
-        close [label="Close task bead with commit range"];
+        close [label="Note Minors; close task bead with commit range"];
     }
 
     setup [label="Setup: branch, worktree, bd children <epic-id> --pretty, pre-flight scan"];
+    feature [label="Feature's tasks all closed? Close it (references/final-review.md)"];
     more [label="More tasks anywhere in the tree?" shape=diamond];
-    finish [label="Roll up, final review, finish: read references/final-review.md" style=filled fillcolor=lightgreen];
+    finish [label="Close epic, final review, finish: read references/final-review.md" style=filled fillcolor=lightgreen];
 
     setup -> claim;
     claim -> implement;
     implement -> answer [label="question, or not DONE"];
-    answer -> implement;
+    answer -> implement [label="re-dispatch or resume"];
+    answer -> beads [label="concerns noted"];
     implement -> beads [label="DONE"];
     beads -> review;
     review -> ok;
     ok -> close [label="yes"];
     ok -> fix [label="no"];
     fix -> close [label="addressed, or parked at the cap"];
-    close -> more;
+    close -> feature;
+    feature -> more;
     more -> claim [label="yes"];
     more -> finish [label="no"];
 }
@@ -107,9 +110,7 @@ executing in: they act on the repository of the current directory. To act on
 another worktree, pass `-C <worktree>` first instead of a `cd` prefix.
 
 **Durable progress rides on bd, not a ledger file.** Conversation memory does
-not survive compaction. In real sessions, controllers that lost their place
-have re-dispatched entire completed task sequences — the single most expensive
-failure observed.
+not survive compaction.
 
 - At skill start (and after any compaction), reload the hierarchy with
   `bd children <epic-id> --pretty`. It renders the whole tree with a
@@ -154,7 +155,7 @@ too, so it takes no model param. Use this table:
 
 Why these tiers, and why not by feel: [references/model-selection-rationale.md](references/model-selection-rationale.md).
 
-**Always name the agent type or the model explicitly when dispatching.** An implementer dispatch names its agent type, which carries the model and effort with it. A reviewer dispatch names its model, and an omitted model inherits your session's model — often the most capable and most expensive — which silently defeats this section.
+**Always name the agent type or the model explicitly when dispatching.** A reviewer dispatched without a model inherits your session's model — often the most capable and most expensive — which silently defeats this section.
 
 **Escalation.** Never escalate because a call *feels* hard. Escalate when one of these fires, each detectable by counting or comparing:
 
@@ -165,11 +166,11 @@ Why these tiers, and why not by feel: [references/model-selection-rationale.md](
 | 3 | The fix-loop breaker trips — round 5 with findings still open |
 | 4 | A Critical finding touches data loss, security, or user files |
 
-When one fires, or when you compose a dispatch and need the governing decisions
-trigger 2 is checked against, read
-[references/escalation.md](references/escalation.md). It is always ONE dispatch
-of `joe-bag-of-tricks:adjudicator`, never a fork; you record its ruling as a
-`bd note` and the run continues.
+Trigger 2 needs a list to check against: name the governing decisions (the
+task's design, plus recorded decisions that bear on it) in EVERY dispatch.
+When a trigger fires, read [references/escalation.md](references/escalation.md):
+always ONE dispatch of `joe-bag-of-tricks:adjudicator`, never a fork. Its ruling
+goes in a `bd note` and the run continues.
 
 ## The Task Loop
 
@@ -183,8 +184,7 @@ Everything you paste into a dispatch prompt — and everything a subagent
 prints back — stays resident in your context for the rest of the session
 and is re-read on every later turn. Hand artifacts over as files. The same
 goes for command output you'll consult more than once: capture the test
-suite's output to a scratch file and re-grep the file — re-running the
-suite to re-read its output pays the wall-clock cost again for nothing.
+suite's output to a scratch file and re-grep that.
 
 ### 1. Dispatch the implementer
 
@@ -201,10 +201,9 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 ### 2. Handle the report
 
 Every bd note or close reason you write for this task is the implementer's own
-paste-ready bd note text from its report, verbatim or trivially extended — never
-your own re-narration of what the report already says.
+paste-ready bd note text from its report, verbatim or trivially extended.
 
-**DONE:** Generate the review package (`bash scripts/review-package BASE HEAD` — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Generate the review package (`bash scripts/review-package BASE HEAD`; BASE is the commit you recorded, never `HEAD~1`, which silently drops all but the last commit), then dispatch the task reviewer with the printed path.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -212,13 +211,12 @@ it, every time you get one. A failure the implementer could not explain goes to
 `joe-bag-of-tricks:debugger`, not up the ladder.
 
 If the implementer asks questions — before starting or mid-task — answer
-clearly and completely, provide additional context if needed, and don't rush
-it into implementation.
+clearly and completely, and don't rush it into implementation.
 
 If the implementer reported discovered work, create a bead for it now:
 `bd create --title="..." --type=task --priority=2 --deps discovered-from:<task-id>`.
 Ignoring discovered work is a silent discard. Take the new ID from that
-output, never from `bd list | grep`.
+output.
 
 ### 3. Review the task
 
@@ -229,10 +227,10 @@ required. Implementer self-review never replaces the task review; both are
 needed.
 
 Read [references/reviewing.md](references/reviewing.md) before you compose the
-dispatch: the four paths the reviewer gets, the constraints block, the return
-contract, the mechanical-tier trivial-fix grant, and how to resolve
-"⚠️ Cannot verify from diff" items, which you must do before closing the task.
-Never tell a reviewer to ignore or not flag something, and never dispatch one
+dispatch: what the reviewer gets and returns, the mechanical-tier trivial-fix
+grant, and how to resolve "⚠️ Cannot verify from diff" items, which you must do
+before closing the task.
+While any subagent runs, wait as dispatching.md says. Never tell a reviewer to ignore or not flag something, and never dispatch one
 without a diff file.
 
 Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
@@ -249,6 +247,12 @@ this session: it holds what each round dispatches, the breaker, and the
 yourself, and never dispatch a fork for a fix round.
 
 ### 5. Complete the task
+
+First record what never enters the fix loop, clean review or not. Minors are
+only in the review file, so look there:
+
+- `bd note <task-id> "Minor (deferred): <one-liner>"` for each Minor finding
+- `bd note <task-id> "Self-fixed (trivial): <one-liner>"` for each self-fixed item
 
 When the review comes back clean — or every open finding is parked with a
 ruling at the cap — close the task bead with the commit range as the reason:

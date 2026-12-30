@@ -22,6 +22,10 @@ without checking its acceptance criteria. With the split, 12 of 12 opened the ri
 and answered correctly, on roughly 40% fewer input tokens in most situations. With the full text in
 context, the old and new versions behaved the same at the start, overlap and review steps.
 
+Moving text intact is not enough. Review of the first split found four rules that survived in a file
+the controller had no reason to open at the moment the rule applied. When splitting a skill, check
+for each moved rule which step opens its file.
+
 The Common Rationalizations table stays in SKILL.md, all rows, under the 2026-09-07 ruling: a
 controller who needs it is not motivated to open a file for it.
 
