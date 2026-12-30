@@ -17,8 +17,9 @@ invoke it by name, just describe what you want:
 > no backoff."
 
 Brainstorming reads the relevant code first, then asks only the questions whose answers would
-change what gets built, one at a time. It lays out the approaches with trade-offs, and you pick
-one. What happens next depends on the size of the work:
+change what gets built, one at a time. When there is more than one sensible way to build it, it
+lays out the approaches with trade-offs and you pick one. What happens next depends on the size
+of the work:
 
 - **A change it can show whole** (a fix, a tweak): you say yes to the shown change, and it
   makes it. No design doc, no bd hierarchy, no plan.
@@ -31,8 +32,9 @@ one. What happens next depends on the size of the work:
   decomposition looks right.
 
 Once you approve a project's hierarchy, writing-plans takes over. It walks each feature/bug and
-creates **task** beads under it — each one with the exact files to touch, the TDD steps, and code
-snippets, sized so a fresh subagent with no other context could execute it. It self-reviews the
+creates **task** beads under it — each one with the exact files to touch, the TDD steps, and the
+signatures and test assertions that pin the work down, sized so a fresh subagent with no other
+context could execute it. The implementer writes the function bodies. It self-reviews the
 whole hierarchy against the spec, then asks you to review it and choose how to execute it.
 
 ## 2. The Execution Fork
@@ -62,8 +64,9 @@ implementer, up to 5 rounds, escalating one step up the implementer agent ladder
 → task bead closes with the commit
 range as its reason. It repeats for every task in the feature, closes the feature, moves to the
 next feature, and so on until the epic is done — then runs one whole-branch review before
-declaring the branch review-clean. It does not check in between tasks; the only reasons it stops
-are a BLOCKED status it can't resolve, a genuine ambiguity, or the epic being done.
+declaring the branch review-clean. It does not check in between tasks. Conflicts and ambiguities
+don't stop it either: it decides, records the ruling on the bead, and lists every ruling in the
+final message. §5 names the four things that do stop it.
 
 **Parallel (many branches):** you say something like
 
@@ -133,7 +136,7 @@ hard" is exactly the judgment a mid-tier model can't make about itself, so the t
 structural, not a vibe.
 
 **Sizing philosophy:** the norm is decomposing tasks (writing-plans) down to sonnet/haiku
-granularity — most implementation work is mechanical once the plan carries the code to write.
+granularity — most implementation work needs little judgment once the plan has made the decisions.
 `implementer-complex` (opus/high) is the escape valve for tasks that stay irreducibly
 judgment-heavy even after good decomposition, not a default. The 2026-08 spe autonomous run is
 the evidence for this split: undo/session semantics, WinAnsi encoding, and canvas geometry each
@@ -151,16 +154,18 @@ tier was cut too far — not a hunch, not a preference.
 
 Whichever fork produced it, a review-clean branch goes to **branch-shepherd** — one branch from
 an SDD run, or the accumulated train from a parallel batch. You dispatch it once, in the
-background, and it runs the whole tail unattended, per branch, in order:
+background, and it runs the whole tail unattended. It pushes every branch and opens every PR
+first (conventional-commit title, brief summary), so CI runs in parallel. Then, per branch, in
+order:
 
-push → open PR (conventional-commit title, brief summary) → wait for CI → if CI fails,
+wait for CI → if CI fails,
 investigate root cause, fix, push, re-wait (bounded at 3 attempts before it marks that branch
 BLOCKED and moves to the next one in the train) → evaluate CodeRabbit's comments, auto-apply
 sound in-scope fixes, file a tracker issue for correct-but-out-of-scope ones, reply with
 rejections where the finding is actually wrong → if main moved and the PR goes
 CONFLICTING, merge main into the branch, resolve conflicts preserving both sides, run the suite,
-push, re-wait → squash-merge with no body, delete the branch, pull main, verify CI on the merge
-commit, remove the worktree → advance to the next branch in the train (re-checking its mergeable
+push, re-wait → squash-merge with no body, pull main, verify CI on the merge
+commit, remove the worktree, delete the branch → advance to the next branch in the train (re-checking its mergeable
 state first, in case the merge you just did made it CONFLICTING).
 
 It reports back **once**, at the end: one outcome table — merged SHA, or BLOCKED with the
@@ -173,8 +178,8 @@ failed) and any escalations.
   it never replies to an escalated comment.
 - An **`UNFILED` deferred finding** — the finding was confirmed and is real, but the tracker
   write failed, so it lives only in the PR thread until you file it.
-- A **plan contradiction** surfaced during execution (a finding that conflicts with what a
-  task's design mandates) — the controller asks which governs, it doesn't decide alone.
+- **Worktrees it left in place** because they hold files that were never committed — only you can
+  say what happens to those.
 - **Decision-record classification** — record-decision asks whether a choice is an ADR
   (architecture, language/framework, testing strategy, CI/CD design) or a decision doc (tool
   choice, naming, config, pre-commit setup) whenever it's uncertain.
@@ -196,8 +201,7 @@ they're a recurring tax that adds up over a long run (a major driver of cap exha
   never silently dropped.
 
 Substantive prose is reserved for two things: decisions you need to make, and judgment calls
-made on your behalf that you should be able to audit — the "Questions that stop the line" and
-"Everything else" split below is that reservation in practice.
+made on your behalf that you should be able to audit — the split under "What stops the line" below is that reservation in practice.
 
 **End-of-run summary:** when a run finishes, you get one summary, not a narration trail —
 a brief recap of the work done (short bullets, not branch-by-branch or PR-by-PR narration),
@@ -214,17 +218,19 @@ git log --oneline      # What's actually landed, independent of bd's bookkeeping
 gh pr list             # What's open, and its CI/mergeable state
 ```
 
-**Questions that stop the line** — the run does not proceed past these without you:
+**What stops the line** — the run does not proceed past these without you:
 
-- "This finding conflicts with what the task's design mandates — which governs?"
-- "Should I record this as an ADR or decision doc?"
-- "A load-bearing finding survived the fix-round cap — reporting BLOCKED with the finding, the
-  task text it collides with, and the fix history."
-- A pre-flight scan finds tasks that contradict each other or the epic's Global Constraints —
-  batched into one question, asked before execution starts, not one interrupt per discovery.
+- An irreversible or destructive operation.
+- A security-sensitive action.
+- A side effect outside the worktree that norms say to ask about first: a merge, a push to a
+  shared branch, a publish.
+- A plan so broken that every path forward is a guess.
 
-Everything else — routine fix rounds, CodeRabbit apply/reject calls, scoped re-reviews — runs
-without a check-in.
+Everything else is decided and recorded, not asked: tasks that contradict each other, a finding
+that conflicts with a task's design, a finding that survives the fix-round cap. Each becomes a
+`Ruling:` note on the bead, and the end-of-run summary lists them all under "Rulings I made" with
+what each costs if it was wrong. Minor findings left unfixed are listed under "Deferred minors".
+Read both lists: they are where you catch a call you would have made differently.
 
 ## 6. A Worked Example
 
@@ -233,12 +239,13 @@ without a check-in.
 > the same code."
 >
 > **System:** *(brainstorming, abbreviated for three small bugs)* creates a bug bead per item
-> under a small epic; you approve the decomposition. "Tasks created — moving to execution."
+> under a small epic; you approve the decomposition. "Tasks created. Please review the
+> hierarchy. Which execution approach would you prefer?"
 >
 > **You:** "These are independent — work through them in parallel."
 >
 > **System:** *(dispatching-parallel-agents)* three worktrees, three branches, three
-> implementers dispatched concurrently. Each finishes, goes through its own task review + fix
+> `debugger` agents dispatched concurrently, since these are bugs. Each finishes, goes through its own task review + fix
 > loop, then a security pass. All three land in the accumulated list: `fix/retry-double-count`,
 > `fix/health-check-timeout`, `fix/env-local-config`.
 >
