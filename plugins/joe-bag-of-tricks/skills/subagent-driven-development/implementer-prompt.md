@@ -18,7 +18,8 @@ Subagent ([AGENT TYPE — REQUIRED: joe-bag-of-tricks:implementer-mechanical |
     You are implementing Task N: [task name]
 
     Read your task brief first: [BRIEF_FILE]
-    It contains the full task text from bd (title, description, design, notes).
+    It opens with the plan's goal and Global Constraints, which bind you. Your task is the
+    section after the line of dashes: its full text from bd (title, description, design, notes).
 
     Work from: [directory]
     Write your full report to: [REPORT_FILE]

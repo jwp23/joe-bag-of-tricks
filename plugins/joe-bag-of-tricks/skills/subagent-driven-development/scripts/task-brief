@@ -1,18 +1,32 @@
 #!/usr/bin/env bash
-# Extract one bd task's full text (title, description, design, notes) into a
+# Extract the plan's goal and Global Constraints (from the task's epic) and one
+# bd task's full text (title, description, design, notes) into a
 # file the implementer/reviewer reads in one call, so the task text never has
 # to be pasted through the controller's context.
 #
 # The plan IS the bd hierarchy (see writing-plans) — there is no plan file to
 # extract from, so this reads the task straight out of bd.
 #
-# Usage: task-brief TASK_ID [OUTFILE]
+# The Global Constraints bind every task but live on the epic, so a brief
+# without them hides requirements from the implementer.
+#
+# Usage: task-brief [-C DIR] TASK_ID [OUTFILE]
 # Default OUTFILE: <repo-root>/.joe-bag-of-tricks/sdd/task-<TASK_ID>-brief.md
 # (per worktree; concurrent runs in the same working tree share it).
+# The repository is the current directory's (see sdd-repo). -C DIR runs as if
+# started in DIR, the way git -C does: a caller working on another worktree
+# needs no `cd DIR ;` prefix, a compound command harnesses cannot allowlist.
 set -euo pipefail
 
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
-  echo "usage: task-brief TASK_ID [OUTFILE]" >&2
+  echo "usage: task-brief [-C DIR] TASK_ID [OUTFILE]" >&2
   exit 2
 fi
 
@@ -26,16 +40,41 @@ fi
 task=$(echo "$json" | jq -c '.[0] // empty')
 [ -n "$task" ] || { echo "no such task: $task_id" >&2; exit 2; }
 
+# Walk up to the epic. The depth cap only guards against a parent cycle.
+epic=""
+parent=$(echo "$task" | jq -r '.parent // empty')
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  [ -n "$parent" ] || break
+  epic=$(bd show "$parent" --json | jq -c '.[0] // empty')
+  parent=$(echo "$epic" | jq -r '.parent // empty')
+done
+
 if [ $# -eq 2 ]; then
   out=$2
 else
   # Invoke via bash rather than direct exec: some extractors (Python zipfile)
   # strip Unix exec bits when unpacking marketplace packages.
-  dir=$("${BASH:-bash}" "$(cd "$(dirname "$0")" && pwd)/sdd-workspace")
+  dir=$("${BASH:-bash}" "$here/sdd-workspace")
   out="$dir/task-${task_id}-brief.md"
 fi
 
 {
+  if [ -n "$epic" ]; then
+    echo "$epic" | jq -r '"# Plan " + .id + ": " + .title + "\n\n" + (.description // "(no description)")'
+    # The section runs to the next level-2 heading outside a code fence.
+    constraints=$(echo "$epic" | jq -r '.design // empty' | awk '
+      /^```/ { fence = !fence }
+      !fence && /^## / { keep = ($0 ~ /^## Global Constraints[[:space:]]*$/) }
+      keep')
+    if [ -n "$constraints" ]; then
+      echo
+      echo "$constraints"
+    fi
+    echo
+    echo "---"
+    echo
+  fi
+
   echo "$task" | jq -r '"# Task " + .id + ": " + .title'
 
   echo

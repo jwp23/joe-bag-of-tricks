@@ -144,8 +144,20 @@ digraph process {
 ## Setup
 
 Ensure the work happens in an isolated workspace: use using-git-worktrees to
-create one or verify the existing one. Never start implementation on a
-main/master branch without your human partner's explicit consent.
+create one or verify the existing one.
+
+**Branch before your first edit.** Run `git branch --show-current`. If it
+prints `main` or `master`, create a branch for this plan before touching
+any file (a worktree via using-git-worktrees, or at least
+`git switch -c <branch>`), and make every commit there. This is not a stop:
+it needs no permission, so do it and keep going. Commit on main only when
+your human partner has said in so many words to work on main. "Execute the
+plan", "implement it" and "go ahead" are requests to do the work, not
+consent to put it on main. Name the branch in your final message.
+
+Run this skill's `scripts/` by absolute path, from the working tree you're
+executing in: they act on the repository of the current directory. To act on
+another worktree, pass `-C <worktree>` first instead of a `cd` prefix.
 
 **Durable progress rides on bd, not a ledger file.** Conversation memory does
 not survive compaction. In real sessions, controllers that lost their place
@@ -373,7 +385,8 @@ diffs need it.
 
 - **Task brief:** run this skill's `bash scripts/task-brief <task-id>` — it reads
   the task straight out of bd (`bd show <task-id> --json`: title, description,
-  design, notes) into a uniquely named file and prints the path. Compose the
+  design, notes) into a uniquely named file, under the epic's goal and Global
+  Constraints (which bind every task), and prints the path. Compose the
   dispatch so the brief stays the single source of requirements. Your dispatch
   should contain: (1) one line on where this task fits in the project; (2) the
   brief path, introduced as "read this first — it is your requirements, with
@@ -415,7 +428,7 @@ Every bd note or close reason you write for this task is the implementer's own
 paste-ready bd note text from its report, verbatim or trivially extended — never
 your own re-narration of what the report already says.
 
-**DONE:** Generate the review package (`bash scripts/review-package BASE HEAD`, from this skill's directory — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Generate the review package (`bash scripts/review-package BASE HEAD` — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
 
@@ -461,7 +474,7 @@ needed.
 
 - Hand the reviewer its diff as a file: run this skill's
   `bash scripts/review-package BASE HEAD` and pass the reviewer the file path
-  it prints (or, without bash: `git log --oneline`, `git diff --stat`,
+  it prints (or, without bash: `git log`, `git diff --stat`,
   and `git diff -U10` for the range, redirected to one uniquely named
   file). The output never enters your own context, and the reviewer sees
   the commit list, stat summary, and full diff with context in one Read
@@ -665,6 +678,11 @@ undelivered.
 
 ## Final Review
 
+Before building the review package, check the epic itself. Its acceptance
+criteria (the `--acceptance` field, or the section in `--design`) are in no
+task's brief: run every check they name and compare the result, dispatching a
+fix subagent if one fails.
+
 The final whole-branch review gets a package too: run
 `bash scripts/review-package MERGE_BASE HEAD` (MERGE_BASE = the commit the branch
 started from, e.g. `git merge-base main HEAD`) and include the printed path in
@@ -695,8 +713,9 @@ parked findings, breaker and adjudicator rulings, all of them: walk the
 epic's hierarchy and grep the notes for `Ruling:` (`bd show` each closed
 task, or `bd children <epic-id> --json` and read the notes fields) — into
 your final message under "Rulings I made", in the order you made them, each
-with what it costs if wrong. The list is exhaustive: if a bd note holds a
-ruling, the list holds it. **Design/plan-conflict rulings lead the list,
+with what it costs if wrong, and every `Minor (deferred)` note under
+"Deferred minors". Both lists are exhaustive: if a bd note holds a ruling or
+a deferral, its list holds it. **Design/plan-conflict rulings lead the list,
 individually flagged** — each with the finding, the plan text it collided
 with, and which you ruled governs. Those are the rulings your human partner
 most needs to see: they overrode plan text on their behalf, and the summary
@@ -708,7 +727,8 @@ the SDD workspace (`rm -rf "$(git rev-parse --show-toplevel)/.joe-bag-of-tricks/
 — bd and git history are the record now.
 
 Dispatch the `joe-bag-of-tricks:branch-shepherd` agent with this one branch (its worktree path,
-and the PR number if one already exists) to run finishing-a-development-branch's tail —
+the PR number if one already exists, and the deferred minors and parked findings for the PR
+description's "Deferred items") to run finishing-a-development-branch's tail —
 push, PR, CI, CodeRabbit, squash-merge, cleanup — unattended, rather than conducting it
 yourself step by step. **Dispatch it in the background** and keep working while it runs; it
 reports back one outcome line for the branch.

@@ -13,6 +13,22 @@ Complete development work by pushing the feature branch, creating a PR, and wait
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
+## Never-committed files are not yours to delete or move
+
+A file in a worktree that was never committed (anything `git status
+--porcelain` lists) exists nowhere else: not on any branch, not in git
+history, not recoverable. Do not decide its fate yourself, by any route: no
+`rm`, no `mv`, no commit to a branch you invented, no `git clean`, no
+`git stash`, no `git checkout`/`git restore`, no `git worktree remove
+--force`. "Clean up", "remove the worktree" and "delete the branch" do not
+cover these files. Only your human partner's answer about these specific
+files does.
+
+If you ask and get no answer (the question is skipped, the session is
+non-interactive, or they don't reply), the answer is **keep them where they
+are**: leave the files, their worktree, and its branch in place, finish the
+rest of the work, and end your turn with the file list and the question.
+
 ## Orchestrating Multiple Branches
 
 Steps 1-2 below (verify tests, security review, confirm base branch) happen per branch, in
@@ -96,6 +112,10 @@ Write the body from that log — one bullet per logical change, not per commit:
 ## Test Plan
 - CI checks must pass
 ```
+
+If a plan executor's final message listed deferred minors or parked findings, copy those
+lines into the body under "## Deferred items": that is where your human partner reviews, and
+it outlives the session.
 
 ```bash
 gh pr create --title "<title>" --body "$(cat <<'EOF'
@@ -189,6 +209,17 @@ Where it lives is not the test — worktrees legitimately sit in `<repo>/.worktr
 directory beside the repo, and in `<repo>/.claude/worktrees/`, and a path prefix would skip two of
 those while still accepting a directory merely *named* `.worktrees/` that git has never heard of.
 
+First list what exists only in that worktree:
+
+```bash
+git -C <worktree-path> status --porcelain -uall
+find <worktree-path>/.claude/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+```
+
+The second command matters because persisted brainstorm mockups can be git-ignored, so
+`git worktree remove` deletes them without refusing. Run the removal below only when both
+print nothing.
+
 ```bash
 # cd to the main repo root FIRST — `git worktree remove` fails silently when the
 # current directory is inside the worktree being removed.
@@ -202,28 +233,27 @@ if git worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2 \
 fi
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the
-worktree holds files that exist nowhere else — uncommitted plans, notes,
-or scratch work. Never `--force` on your own initiative. Show your human
-partner what is at stake and ask:
-
-```bash
-git -C "$WORKTREE_PATH" status --porcelain -uall
-```
+**If either command printed anything, or removal is refused** (`contains modified or
+untracked files`): stop cleanup here. Leave the worktree, its files, and its branch exactly as
+they are, and ask:
 
 ```
-Worktree removal refused — these files were never committed:
+I stopped before removing the worktree, because these files in <path> were
+never committed and exist nowhere else (not in git history):
 
 <file list>
 
-1. Commit them to <branch> before cleanup
-2. Move them into <main repo root>
-3. Delete them (unrecoverable)
+a. Commit them to <branch>, then I remove the worktree
+b. Move them into <main repo root>, then I remove the worktree
+c. Delete them permanently
+d. Leave the worktree as it is
 
 Which?
 ```
 
-Carry out the choice, then remove the worktree.
+Act only on the choice they pick. No answer means (d). Never pick for them, and never describe
+deleted files as recoverable. Brainstorm mockups are local scratch: offer (b), (c) and (d) for
+those, never a commit. Once both commands print nothing, remove the worktree.
 
 Report: "PR ready at <URL>. All CI checks passing."
 
@@ -288,6 +318,10 @@ this session's context, which already carries the whole finished branch.
 | "This other worktree looks stale — I'll clean it too" | Clean up only the worktree for the branch you just delivered. Leave every other one alone, however stale it looks. |
 | "It's not under `.worktrees/`, so it isn't mine to remove" | Location is not the test — sibling and `.claude/worktrees/` layouts are just as real. Ask `git worktree list`: a non-main worktree of this repo is removable, a path git does not list never is. |
 | "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
+| "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. Show the list and ask. |
+| "I'll save the files somewhere safe, then remove the worktree" | You chose where someone's only copy lives, and they may never look there. Leave it in place and ask. |
+| "They said clean up, so that covers these files" | They asked to clean up a worktree. They have not seen these files. Ask about the files. |
+| "They can't answer, so I'll use my judgment" | No answer is not a yes. Keep the files, leave the worktree, ask in your final message. |
 | "CI is probably just flaky" | A red check stops the merge. Investigate the failure before touching the merge button. |
 | "It's only a couple of minutes — I'll just watch CI" | Background the wait. Every time. A blocked session cannot be handed the next piece of work. |
 | "There's nothing else to do, so blocking costs nothing" | You cannot know that — your human partner can hand you work the moment the wait starts. Background it and stay reachable. |

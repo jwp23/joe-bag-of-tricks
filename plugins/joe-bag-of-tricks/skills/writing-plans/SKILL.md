@@ -120,7 +120,7 @@ bd create "<task title>" -t task \
   --design="$(cat <<'EOF'
 ## Files
 - Create: `exact/path/to/file.ext`
-- Modify: `exact/path/to/existing.ext:123-145`
+- Modify: `exact/path/to/existing.ext`
 - Test: `tests/exact/path/to/test.ext`
 
 ## Interfaces
@@ -157,7 +157,7 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.ext src/path/file.ext
-git commit -m "feat: add specific feature"
+git commit -m "add specific feature"
 ```
 EOF
 )" --json
