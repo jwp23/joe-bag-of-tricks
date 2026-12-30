@@ -676,12 +676,12 @@ that feature's own task is still open. Closing a parent over an open child
 hides unfinished work; four such closes are what let a whole task layer ship
 undelivered.
 
-## Final Review
-
-Before building the review package, check the epic itself. Its acceptance
-criteria (the `--acceptance` field, or the section in `--design`) are in no
-task's brief: run every check they name and compare the result, dispatching a
+**Before you close the epic, check its acceptance criteria** (the
+`--acceptance` field, or the section in `--design`). They are in no task's
+brief: run every check they name and compare the result; dispatch a
 fix subagent if one fails.
+
+## Final Review
 
 The final whole-branch review gets a package too: run
 `bash scripts/review-package MERGE_BASE HEAD` (MERGE_BASE = the commit the branch
@@ -747,6 +747,7 @@ your behalf.
 
 | Excuse | Reality |
 |--------|---------|
+| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. Branch first; they merge when they're ready. |
 | "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
 | "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
 | "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |

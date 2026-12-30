@@ -37,9 +37,9 @@ Before you start implementing, you must, in order:
 4. For a small change, build that task test-first. For a project, invoke
    the writing-plans skill.
 
-If nothing is open when you write your first message and there's one
-sensible way, steps 1 to 3 happen in that message (see Your First
-Message).
+If a small change has nothing open when you write your first message and
+there's one sensible way, steps 1 to 3 happen in that message (see Your
+First Message).
 
 If the whole change fits in a message (the actual lines you'd add or
 edit, a fix or a tweak), showing it is the design. Show the change, say
@@ -97,8 +97,9 @@ Move the work forward, with one of these:
   and which you'd pick. If nothing like that is open, there's one
   sensible way: end with the short design itself (the approach, a line on
   why the others don't fit, and the design in a few lines) and ask them
-  to approve it. Their approval covers the approach and the design: write
-  it down as approved (see Size the Work) and go on.
+  to approve it. For a small change, their approval covers the approach and
+  the design: write it on the bd task as approved and build it. For a
+  project it covers the approach only: go on to the written design.
   Specs are often incomplete, so confirm before you build on one.
 - **They haven't:** if there's a project to read, what you find usually
   turns a loose request into specific decisions: say what you found and
@@ -124,9 +125,10 @@ brainstorming:
   words on top of the rest of the message. If they've talked about how
   it gets made, include your calls on that; otherwise leave the how
   out. Then "If that
-  sounds right, say so and I'll run with it." If they say so, that's
-  their approval of the approach and the design: write the design down
-  as you stated it (see Size the Work) and go on. If they tell you instead
+  sounds right, say so and I'll run with it." If they say so, that
+  approves a small change's design: write it on the bd task as you stated
+  it and build it. For a project it approves the approach only: go on to
+  the written design. If they tell you instead
   to skip the questions or just build it, this skill is done: state any
   significant how-it-gets-made choice (platform, language, medium) in
   one plain line, then do what they asked through the normal workflow.
@@ -289,8 +291,7 @@ from without going back to your human partner. Cover:
 - what's left to the builder
 
 For a small change, the bd task's design covers the same points in a line
-or two each and goes straight to your human partner, without the builder
-check.
+or two each, with no builder check.
 
 **Where it goes:** `docs/designs/` holds **living** design docs, one per
 subsystem or component, describing the system's current design. A change
@@ -340,10 +341,9 @@ the plan: invoke writing-plans with the epic ID and no other skill.
 
 ## Plan Mode Integration
 
-In plan mode (`EnterPlanMode` / `/plan`) this skill still applies: the
-conversation needs no files. Read
+This skill still applies in plan mode. Read
 [references/plan-mode.md](references/plan-mode.md) for how the design exits
-through `ExitPlanMode` and what waits until after approval.
+through `ExitPlanMode`.
 
 ## Red Flags
 
@@ -352,7 +352,7 @@ through `ExitPlanMode` and what waits until after approval.
 | "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
 | "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
 | "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
-| "I've answered their questions, so I'll write it up" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
+| "I've answered their questions, so I'll write it up" | Lay out the approaches first, in a message of their own (or, for a small change with nothing open, in your first message's short design). |
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A design you haven't written isn't approved. |
 | "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |

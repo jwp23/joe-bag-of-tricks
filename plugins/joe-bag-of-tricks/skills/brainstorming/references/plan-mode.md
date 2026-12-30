@@ -14,7 +14,9 @@ tools (no Write/Edit), so the workflow adapts:
    non-goals, the how-it-gets-made calls, key decisions, and note that
    next steps are the design doc, builder check, and bd epic creation.
 4. Call `ExitPlanMode` to present the design for approval.
-5. After approval (now outside plan mode with full tools): write or
+5. After approval (now outside plan mode with full tools): a small change
+   gets its one bd task, carrying the approved design, before you build it.
+   For a project, write or
    update the design doc, run the builder check, create the bd hierarchy,
    invoke writing-plans.
 

@@ -18,10 +18,12 @@
 # needs no `cd DIR ;` prefix, a compound command harnesses cannot allowlist.
 set -euo pipefail
 
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
 here=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" = "-C" ]; then
   [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
-  cd "$2"
+  cd -- "$2"
   shift 2
 fi
 
@@ -40,12 +42,15 @@ fi
 task=$(echo "$json" | jq -c '.[0] // empty')
 [ -n "$task" ] || { echo "no such task: $task_id" >&2; exit 2; }
 
-# Walk up to the epic. The depth cap only guards against a parent cycle.
+# The plan is the nearest epic above the task (the topmost ancestor when none is
+# an epic): a higher, umbrella epic does not hold this plan's constraints. The
+# depth cap only guards against a parent cycle.
 epic=""
 parent=$(echo "$task" | jq -r '.parent // empty')
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   [ -n "$parent" ] || break
   epic=$(bd show "$parent" --json | jq -c '.[0] // empty')
+  [ "$(echo "$epic" | jq -r '.issue_type // empty')" != "epic" ] || break
   parent=$(echo "$epic" | jq -r '.parent // empty')
 done
 
@@ -63,8 +68,12 @@ fi
     echo "$epic" | jq -r '"# Plan " + .id + ": " + .title + "\n\n" + (.description // "(no description)")'
     # The section runs to the next level-2 heading outside a code fence.
     constraints=$(echo "$epic" | jq -r '.design // empty' | awk '
-      /^```/ { fence = !fence }
-      !fence && /^## / { keep = ($0 ~ /^## Global Constraints[[:space:]]*$/) }
+      # A fence closes on a bare run of backticks at least as long as its opener.
+      match($0, /^```+/) {
+        if (!open) open = RLENGTH
+        else if (RLENGTH >= open && $0 ~ /^`+[[:space:]]*$/) open = 0
+      }
+      !open && /^## / { keep = ($0 ~ /^## Global Constraints[[:space:]]*$/) }
       keep')
     if [ -n "$constraints" ]; then
       echo

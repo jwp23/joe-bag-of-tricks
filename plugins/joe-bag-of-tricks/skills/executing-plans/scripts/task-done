@@ -18,6 +18,8 @@ fi
 task_id=$1
 base=$2
 shift 3
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
 sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
 
 # Invoke via bash rather than direct exec: some extractors (Python zipfile)

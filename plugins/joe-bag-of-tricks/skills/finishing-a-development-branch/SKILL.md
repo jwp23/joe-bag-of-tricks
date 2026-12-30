@@ -115,7 +115,8 @@ Write the body from that log — one bullet per logical change, not per commit:
 
 If a plan executor's final message listed deferred minors or parked findings, copy those
 lines into the body under "## Deferred items": that is where your human partner reviews, and
-it outlives the session.
+it outlives the session. Where the repository is public, keep an unfixed security weakness out
+of the PR and take it to your human partner directly.
 
 ```bash
 gh pr create --title "<title>" --body "$(cat <<'EOF'
@@ -212,13 +213,13 @@ those while still accepting a directory merely *named* `.worktrees/` that git ha
 First list what exists only in that worktree:
 
 ```bash
-git -C <worktree-path> status --porcelain -uall
-find <worktree-path>/.claude/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+git -C <worktree-path> status --porcelain --ignored
 ```
 
-The second command matters because persisted brainstorm mockups can be git-ignored, so
-`git worktree remove` deletes them without refusing. Run the removal below only when both
-print nothing.
+`??` and changed entries always count. `!!` entries are git-ignored, so `git worktree remove`
+deletes them without refusing: a local `.env` or a brainstorm mockup goes silently. Of those, only
+output a command regenerates is disposable (dependency directories, build output, caches, the
+`.joe-bag-of-tricks/` scratch). Run the removal below only when nothing else is listed.
 
 ```bash
 # cd to the main repo root FIRST — `git worktree remove` fails silently when the
@@ -233,7 +234,7 @@ if git worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2 \
 fi
 ```
 
-**If either command printed anything, or removal is refused** (`contains modified or
+**If anything else is listed, or removal is refused** (`contains modified or
 untracked files`): stop cleanup here. Leave the worktree, its files, and its branch exactly as
 they are, and ask:
 
@@ -243,7 +244,7 @@ never committed and exist nowhere else (not in git history):
 
 <file list>
 
-a. Commit them to <branch>, then I remove the worktree
+a. Commit them to <branch> and push, then I remove the worktree
 b. Move them into <main repo root>, then I remove the worktree
 c. Delete them permanently
 d. Leave the worktree as it is
@@ -253,7 +254,9 @@ Which?
 
 Act only on the choice they pick. No answer means (d). Never pick for them, and never describe
 deleted files as recoverable. Brainstorm mockups are local scratch: offer (b), (c) and (d) for
-those, never a commit. Once both commands print nothing, remove the worktree.
+those, never a commit, and never commit an ignored file such as `.env`. For (a), push the commit
+and wait for CI again before removing anything: a squash merge takes the remote head, so an
+unpushed commit dies with the branch. Remove the worktree once nothing that counts is listed.
 
 Report: "PR ready at <URL>. All CI checks passing."
 
@@ -321,6 +324,7 @@ this session's context, which already carries the whole finished branch.
 | "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. Show the list and ask. |
 | "I'll save the files somewhere safe, then remove the worktree" | You chose where someone's only copy lives, and they may never look there. Leave it in place and ask. |
 | "They said clean up, so that covers these files" | They asked to clean up a worktree. They have not seen these files. Ask about the files. |
+| "They're only scratch notes" | You can't know what they're worth. Only your human partner can. |
 | "They can't answer, so I'll use my judgment" | No answer is not a yes. Keep the files, leave the worktree, ask in your final message. |
 | "CI is probably just flaky" | A red check stops the merge. Investigate the failure before touching the merge button. |
 | "It's only a couple of minutes — I'll just watch CI" | Background the wait. Every time. A blocked session cannot be handed the next piece of work. |

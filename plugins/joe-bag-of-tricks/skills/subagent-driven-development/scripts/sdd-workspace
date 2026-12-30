@@ -22,10 +22,12 @@
 # Usage: sdd-workspace [-C DIR]
 set -euo pipefail
 
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
 here=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" = "-C" ]; then
   [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
-  cd "$2"
+  cd -- "$2"
   shift 2
 fi
 

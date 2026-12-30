@@ -124,7 +124,21 @@ Ask git which worktree holds the branch, and remove it only if it is not the mai
 
 ```bash
 MAIN=$(git worktree list --porcelain | sed -n 's/^worktree //p' | head -1)
-WT=$(git worktree list --porcelain | grep -B1 "branch refs/heads/{branch}" | sed -n 's/^worktree //p' | head -1)
+WT=$(git worktree list --porcelain | awk '/^worktree /{w=substr($0,10)} $0=="branch refs/heads/{branch}"{print w}')
+echo "main=$MAIN worktree=$WT"
+[ -z "$WT" ] || git -C "$WT" status --porcelain --ignored
+```
+
+Read that listing before removing anything. `git worktree remove` refuses over untracked files but
+deletes git-ignored ones (`!!`) silently, and a local `.env` or a design mockup exists nowhere
+else. The only entries that do not block removal are `!!` paths a command regenerates: dependency
+directories, build output, caches, and `.joe-bag-of-tricks/`. If anything else is listed, leave the
+worktree and the local branch in place and name the files in the report's Cleanup line. Do not
+move, copy, or commit them.
+
+When nothing blocks:
+
+```bash
 if [ -n "$WT" ] && [ "$WT" != "$MAIN" ]; then
   git worktree remove "$WT"
   git worktree prune
@@ -161,7 +175,8 @@ Report exactly:
   - `no Actions run detected within 60s; reporting the pre-merge PR gate, which does not cover
     post-merge failures`
 - **If FAILED or INCOMPLETE**: paste the workflow or check names and their URLs
-- **Cleanup**: what was cleaned up (worktree, local branch, remote branch, or nothing)
+- **Cleanup**: what was cleaned up (worktree, local branch, remote branch, or nothing), and any
+  files that kept the worktree in place
 
 ## Rules
 

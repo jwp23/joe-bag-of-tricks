@@ -17,6 +17,8 @@ if [ $# -ne 1 ]; then
 fi
 
 task_id=$1
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
 sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
 
 # BASE comes from the same repository the brief is written into. Resolve it

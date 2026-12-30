@@ -60,21 +60,18 @@ If the epic covers multiple independent subsystems, it should have been broken i
 
 ## Global Constraints
 
-Capture the spec's project-wide requirements — version floors, dependency limits, naming and copy rules, platform requirements — on the **epic** so every task inherits them:
-
-```bash
-bd update <epic-id> --design="## Global Constraints
-- <one line each, exact values copied verbatim from the spec>"
-```
+Capture the spec's project-wide requirements — version floors, dependency limits, naming and copy rules, platform requirements — on the **epic** so every task inherits them, in the one update shown under Review Focus below.
 
 Every task's requirements implicitly include these. Implementers and reviewers read the epic's constraints alongside each task, so a plan-mandated rule (e.g. "Node >= 24", "no new dependencies") is enforced without repeating it in every task.
 
 ## Review Focus
 
-The spec is a vision document: it says what the software must do, not everything it will meet, and its silence on an input is not permission for that input to break the program. With the spec in front of you, list the five input classes or failure modes it implies but no task's tests exercise that are most likely to bite a person using this software — one line each, naming the input or condition and the behavior a reasonable person would expect, most likely first. Record the list on the **epic**, in the same `--design` field as Global Constraints (`bd update --design` replaces the field, so write both sections in one update):
+The spec is a vision document: it says what the software must do, not everything it will meet, and its silence on an input is not permission for that input to break the program. With the spec in front of you, list the five input classes or failure modes it implies but no task's tests exercise that are most likely to bite a person using this software — one line each, naming the input or condition and the behavior a reasonable person would expect, most likely first. Record the list on the **epic**, in the same `--design` field as Global Constraints. `bd update --design` replaces the field, and brainstorming left the change's Requirements, Acceptance Criteria and Trade-offs there, so carry them forward and write both new sections in one update:
 
 ```bash
-bd update <epic-id> --design="## Global Constraints
+bd update <epic-id> --design="$(bd show <epic-id> --json | jq -r '.[0].design // empty')
+
+## Global Constraints
 - <one line each, exact values copied verbatim from the spec>
 
 ## Review Focus

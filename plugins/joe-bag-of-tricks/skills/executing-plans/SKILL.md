@@ -232,8 +232,9 @@ If any item is missing, the task is not complete: finish it.
 
 Run this skill's `bash scripts/task-done <task-id> BASE -- <test command>`
 by its absolute path, from the working tree you're executing in, with the
-test command the brief names for the whole task. It runs the tests, keeps the full output in the workspace, prints the tail, and — only
-if they pass — closes the bead with the record as its reason:
+test command the brief names for the whole task. It runs the tests, keeps
+the full output in the workspace, prints the tail, and — only if they
+pass — closes the bead with the record as its reason:
 
 `commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<task-id>-tests.log)`
 
@@ -248,16 +249,17 @@ parent close and refuse while any row is not `✓` — `bd close` accepts a
 parent over open children silently, and a closed parent hides unfinished
 work.
 
-## Final Review
+**Before you close the epic, check its acceptance criteria** (the
+`--acceptance` field, or the section in `--design`). They are in no task's
+brief: run every check they name and compare the result; fix any failure like
+a failing step first.
 
-Before the review package, check the epic itself. Its acceptance criteria
-(the `--acceptance` field, or the section in `--design`) are in no task's
-brief: run every check they name and compare the result; fix any failure
-like a failing step before building the package.
+## Final Review
 
 Run `bash ../subagent-driven-development/scripts/review-package MERGE_BASE HEAD`
 by its absolute path, from the working tree you're executing in (MERGE_BASE =
-the commit the branch started from, e.g. `git merge-base main HEAD`) and review from the file it prints.
+the commit the branch started from, e.g. `git merge-base main HEAD`) and review
+from the file it prints.
 
 **With a subagent tool:** dispatch the reviewer on `model: "fable"` (top
 tier; if Fable is not in this session's roster, use the top tier that is)

@@ -2,7 +2,7 @@
 
 > Sourced from [Anthropic's official docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) (verified 2026-03-22).
 >
-> **Note:** This page covers the Agent Skills standard (`name` and `description` frontmatter). Claude Code extends this with additional frontmatter fields (`context`, `agent`, `allowed-tools`, `model`, `effort`, `hooks`, `disable-model-invocation`, `user-invocable`, `argument-hint`). See the SKILL.md frontmatter table in the parent writing-skills skill for the complete reference, or consult the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
+> **Note:** This page covers the Agent Skills standard (`name` and `description` frontmatter). Claude Code extends this with additional frontmatter fields (`context`, `agent`, `allowed-tools`, `model`, `effort`, `hooks`, `disable-model-invocation`, `user-invocable`, `argument-hint`). See the frontmatter table in `discovery.md` in this directory for the complete reference, or consult the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
 
 Good Skills are concise, well-structured, and tested with real usage. This guide provides practical authoring decisions to help you write Skills that Claude can discover and use effectively.
 
@@ -151,7 +151,7 @@ What works perfectly for Opus might need more detail for Haiku. If you plan to u
   * `name` - Lowercase letters, numbers, hyphens only (64 characters maximum). Cannot contain "anthropic" or "claude".
   * `description` - What the Skill does and when to use it (1024 characters maximum). No XML tags.
 
-  Claude Code extends this with additional fields. See the SKILL.md frontmatter table in the parent writing-skills skill, or the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
+  Claude Code extends this with additional fields. See the frontmatter table in `discovery.md` in this directory, or the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
 </Note>
 
 ### Naming conventions
