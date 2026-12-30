@@ -101,7 +101,7 @@ something real rather than a dead reference.
 
 | Component | State | Role |
 |---|---|---|
-| `skills/writing-skills` | patched | Authoring rules and the Iron Law for `SKILL.md`. Carries `testing-skills-with-subagents.md`. |
+| `skills/writing-skills` | patched | Authoring rules and the Iron Law for `SKILL.md`. Carries `references/testing-skills-with-subagents.md`. |
 | `skills/writing-agents` | fork-original | The same job for agent definitions. Model-invocable, so a rule can require it. |
 | `skills/writing-agents/testing-agents-with-subagents.md` | fork-original | The agent pressure-testing method. |
 | `.claude/rules/authoring-skills-and-agents.md` | authoring-only | States the trigger and the two halves. Not shipped. |
@@ -118,7 +118,7 @@ recorded decision with measured numbers, taken deliberately and scoped to the ch
 it; it is never a line edit that makes the gate pass.
 
 The editing path was pressure-tested against its own rule — a behavior-changing skill edit owes a
-baseline — using the method in `writing-skills/testing-skills-with-subagents.md`, with the fixture
+baseline — using the method in `writing-skills/references/testing-skills-with-subagents.md`, with the fixture
 and sandbox mechanics from `writing-agents/testing-agents-with-subagents.md`.
 
 The fixture is a throwaway git repo holding this plugin's `agents/`, `hooks/`, and manifest, and

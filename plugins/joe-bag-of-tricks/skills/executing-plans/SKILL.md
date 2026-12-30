@@ -21,6 +21,10 @@ final reviewer is the second pair of eyes.
 prove each step with a test you watched fail and then pass, and leave a
 record in bd that survives your own forgetting.
 
+**Never on main:** if you are on `main` or `master`, your first action is to
+create a branch for this plan (see Setup). No commit of this plan lands on
+main unless your human partner explicitly asked for main.
+
 **Narration:** between tool calls, narrate at most one short line — bd and
 the tool results carry the record.
 
@@ -70,47 +74,55 @@ digraph process {
 
     subgraph cluster_per_task {
         label="Per Task";
-        "task-start <task-id>: claim, brief + BASE; read the brief" [shape=box];
-        "Work the steps in order: TDD, run every verification, read every output" [shape=box];
-        "Step output matches plan's Expected?" [shape=diamond];
-        "Plan wrong? Rule and bd note. Code wrong? systematic-debugging" [shape=box];
-        "Commit as the plan's commit steps say" [shape=box];
-        "Completion contract met?" [shape=diamond];
-        "task-done <task-id> BASE -- <tests>: run tests, close the bead with the result" [shape=box];
+        start [label="task-start <task-id>: claim, brief + BASE; read the brief" shape=box];
+        steps [label="Work the steps in order: TDD, run every verification, read every output" shape=box];
+        match [label="Step output matches plan's Expected?" shape=diamond];
+        fix [label="Plan wrong? Rule and bd note. Code wrong? systematic-debugging" shape=box];
+        commit [label="Commit as the plan's commit steps say" shape=box];
+        contract [label="Completion contract met?" shape=diamond];
+        done [label="task-done <task-id> BASE -- <tests>: run tests, close the bead with the result" shape=box];
     }
 
-    "Setup: worktree, render whole tree (bd children <epic-id> --pretty), read spec, pre-flight scan" [shape=box];
-    "More tasks remain?" [shape=diamond];
-    "Roll up: close features and the epic (bd children check first)" [shape=box];
-    "Final whole-branch review (fresh reviewer if you have one)" [shape=box];
-    "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → bd note" [shape=box];
-    "Final review clean: delete the SDD workspace" [shape=box];
-    "Dispatch branch-shepherd, or use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    setup [label="Setup: worktree, render whole tree (bd children <epic-id> --pretty), read spec, pre-flight scan" shape=box];
+    more [label="More tasks remain?" shape=diamond];
+    rollup [label="Roll up: close features and the epic (bd children check first)" shape=box];
+    review [label="Final whole-branch review (fresh reviewer if you have one)" shape=box];
+    grade [label="Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → bd note" shape=box];
+    clean [label="Final review clean: delete the SDD workspace" shape=box];
+    deliver [label="Dispatch branch-shepherd, or use finishing-a-development-branch" shape=box style=filled fillcolor=lightgreen];
 
-    "Setup: worktree, render whole tree (bd children <epic-id> --pretty), read spec, pre-flight scan" -> "task-start <task-id>: claim, brief + BASE; read the brief";
-    "task-start <task-id>: claim, brief + BASE; read the brief" -> "Work the steps in order: TDD, run every verification, read every output";
-    "Work the steps in order: TDD, run every verification, read every output" -> "Step output matches plan's Expected?";
-    "Step output matches plan's Expected?" -> "Plan wrong? Rule and bd note. Code wrong? systematic-debugging" [label="no"];
-    "Plan wrong? Rule and bd note. Code wrong? systematic-debugging" -> "Work the steps in order: TDD, run every verification, read every output";
-    "Step output matches plan's Expected?" -> "Commit as the plan's commit steps say" [label="yes, last step"];
-    "Commit as the plan's commit steps say" -> "Completion contract met?";
-    "Completion contract met?" -> "Work the steps in order: TDD, run every verification, read every output" [label="no - finish the task"];
-    "Completion contract met?" -> "task-done <task-id> BASE -- <tests>: run tests, close the bead with the result" [label="yes"];
-    "task-done <task-id> BASE -- <tests>: run tests, close the bead with the result" -> "More tasks remain?";
-    "More tasks remain?" -> "task-start <task-id>: claim, brief + BASE; read the brief" [label="yes"];
-    "More tasks remain?" -> "Roll up: close features and the epic (bd children check first)" [label="no"];
-    "Roll up: close features and the epic (bd children check first)" -> "Final whole-branch review (fresh reviewer if you have one)";
-    "Final whole-branch review (fresh reviewer if you have one)" -> "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → bd note";
-    "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → bd note" -> "Final review clean: delete the SDD workspace";
-    "Final review clean: delete the SDD workspace" -> "Dispatch branch-shepherd, or use finishing-a-development-branch";
+    setup -> start;
+    start -> steps;
+    steps -> match;
+    match -> fix [label="no"];
+    fix -> steps;
+    match -> commit [label="yes, last step"];
+    commit -> contract;
+    contract -> steps [label="no - finish the task"];
+    contract -> done [label="yes"];
+    done -> more;
+    more -> start [label="yes"];
+    more -> rollup [label="no"];
+    rollup -> review;
+    review -> grade;
+    grade -> clean;
+    clean -> deliver;
 }
 ```
 
 ## Setup
 
 Ensure the work happens in an isolated workspace: use using-git-worktrees
-to create one or verify the existing one. Never start implementation on a
-main/master branch without your human partner's explicit consent.
+to create one or verify the existing one.
+
+**Branch before your first edit.** Run `git branch --show-current`. If it
+prints `main` or `master`, create a branch for this plan before touching
+any file (a worktree via using-git-worktrees, or at least
+`git switch -c <branch>`), and make every commit there. This is not a stop:
+it needs no permission, so do it and keep going. Commit on main only when
+your human partner has said in so many words to work on main. "Execute the
+plan", "implement it" and "go ahead" are requests to do the work, not
+consent to put it on main. Name the branch in your final message.
 
 Conversation memory does not survive compaction. A native executor that
 loses its place re-implements tasks whose commits already exist — the same
@@ -164,7 +176,8 @@ in the workspace and read its tail; read a brief, not the whole hierarchy.
 
 ### 1. Take the task
 
-- Run this skill's `bash scripts/task-start <task-id>`. It claims the bead,
+- Run this skill's `bash scripts/task-start <task-id>` by its absolute path,
+  from the working tree you're executing in. It claims the bead,
   extracts the brief, and prints the brief path and BASE (the commit the
   task's range is cut from) in one call. Read the brief for every task,
   including ones you remember from setup: what you remember is a summary,
@@ -207,7 +220,8 @@ session — not inferred from the diff looking right:
 - Every test the brief names exists and ran in this task, and you read
   the output.
 - The final test run for the task passed — `task-done` is that run, and
-  it writes the command and result into the close reason.
+  it writes the command, exit status, summary line, and log filename into
+  the close reason.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` note on the bead.
 
@@ -217,11 +231,12 @@ If any item is missing, the task is not complete: finish it.
 ### 4. Complete the task
 
 Run this skill's `bash scripts/task-done <task-id> BASE -- <test command>`
-with the test command the brief names for the whole task. It runs the
-tests, keeps the full output in the workspace, prints the tail, and — only
-if they pass — closes the bead with the record as its reason:
+by its absolute path, from the working tree you're executing in, with the
+test command the brief names for the whole task. It runs the tests, keeps
+the full output in the workspace, prints the tail, and — only if they
+pass — closes the bead with the record as its reason:
 
-`commits <base7>..<head7>, tests: <command> → <result>`
+`commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<task-id>-tests.log)`
 
 A failing run records nothing; the task is not complete. When it closes,
 mark the todo complete and take the next task.
@@ -234,11 +249,17 @@ parent close and refuse while any row is not `✓` — `bd close` accepts a
 parent over open children silently, and a closed parent hides unfinished
 work.
 
+**Before you close the epic, check its acceptance criteria** (the
+`--acceptance` field, or the section in `--design`). They are in no task's
+brief: run every check they name and compare the result; fix any failure like
+a failing step first.
+
 ## Final Review
 
 Run `bash ../subagent-driven-development/scripts/review-package MERGE_BASE HEAD`
-(MERGE_BASE = the commit the branch started from, e.g.
-`git merge-base main HEAD`) and review from the file it prints.
+by its absolute path, from the working tree you're executing in (MERGE_BASE =
+the commit the branch started from, e.g. `git merge-base main HEAD`) and review
+from the file it prints.
 
 **With a subagent tool:** dispatch the reviewer on `model: "fable"` (top
 tier; if Fable is not in this session's roster, use the top tier that is)
@@ -309,14 +330,16 @@ workspace (`rm -rf "$(git rev-parse --show-toplevel)/.joe-bag-of-tricks/sdd"`)
 — bd and git history are the record now.
 
 Then deliver the branch the way subagent-driven-development does: dispatch
-the `joe-bag-of-tricks:branch-shepherd` agent with this one branch in the
-background, or use finishing-a-development-branch directly for
-interactive, step-by-step delivery.
+the `joe-bag-of-tricks:branch-shepherd` agent with this one branch and the
+deferred minors (for the PR description's "Deferred items") in the
+background, or use finishing-a-development-branch directly for interactive,
+step-by-step delivery.
 
 ## Common Rationalizations
 
 | Excuse | Reality |
 |--------|---------|
+| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. Branch first; they merge when they're ready. |
 | "I remember what the task says" | You remember a summary. The brief has the exact values. Read it. |
 | "The plan's code is right, skip watching the test fail" | A test you never saw fail proves nothing. It is one step. Run it. |
 | "I'll run the full suite at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |
@@ -329,58 +352,6 @@ interactive, step-by-step delivery.
 | "The reviewer said Minor, so it's Minor" | The label graded the spec's silence. Grade what the person gets. Re-grade, then gate. |
 | "The fix is obvious, no need for a failing test first" | The failing test is the only proof the finding was real and is now gone. Without it you have a diff and a hope. |
 | "I'll fix the minors too while I'm in there" | Every minor you fix is a test, a fix, and a suite run your partner did not ask for. Note them; your partner decides. |
-
-## Example Workflow
-
-```
-You: I'm using the executing-plans skill to implement this plan natively.
-
-[Setup: worktree verified]
-[bd children epic-42 --pretty: 2 features, 3 tasks, none closed; spec read]
-[Pre-flight scan: 1 shared-interface row, clean; bd note on epic-42]
-[Create todos for all tasks]
-
-Task epic-42.1: Hook installation script
-
-[bash scripts/task-start epic-42.1 → brief read; BASE a1b2c3d]
-[Step 1: write failing test — written]
-[Step 2: run it — FAIL: install_hook not defined. Matches Expected.]
-[Step 3: implement — written]
-[Step 4: run it — PASS 1/1. Matches Expected.]
-[Step 5: commit — d4e5f6a]
-[Contract: tests ran, output read, no deviations]
-[bash scripts/task-done epic-42.1 a1b2c3d -- npm test -- hooks → closed: commits a1b2c3d..d4e5f6a, tests: npm test -- hooks → 1/1 pass]
-
-Task epic-42.2: Recovery modes
-
-[bash scripts/task-start epic-42.2 → brief read; BASE d4e5f6a]
-[Step 2: run failing test — FAIL, but on an import error: task .1 exported
- installHook, brief consumes install_hook]
-[Ruling: brief's consumer name is a typo against .1's Produces block;
- use installHook — bd note epic-42.2 "Ruling: install_hook → installHook — matches .1 Produces — cost if wrong: one rename"]
-[Steps 2-5 as planned; commit b7c8d9e]
-[bash scripts/task-done epic-42.2 d4e5f6a -- npm test -- recovery → closed: commits d4e5f6a..b7c8d9e, tests: npm test -- recovery → 8/8 pass]
-
-...
-
-[Roll up: bd children shows every task ✓; close features, close epic-42]
-[review-package MERGE_BASE HEAD; dispatch code-reviewer, model fable]
-Reviewer: One Important finding — progress reporting interval hardcoded. Two Minor.
-[Re-grade: Important stands; minors → bd note on epic-42 as deferred]
-[Fix pass: test_progress_interval_configurable RED → extract PROGRESS_INTERVAL → GREEN; suite 12/12; commit]
-[bd note epic-42 "Final: fixed hardcoded interval — test_progress_interval_configurable RED→GREEN, suite 12/12"]
-
-Rulings I made:
-- epic-42.2: install_hook → installHook (brief typo; cost if wrong: one rename)
-
-Deferred minors:
-- README lacks a usage example
-- recovery.js could split verify/repair into two files
-
-[Delete the SDD workspace — the record now lives in bd and git]
-
-Dispatching branch-shepherd for this branch.
-```
 
 ## Integration
 

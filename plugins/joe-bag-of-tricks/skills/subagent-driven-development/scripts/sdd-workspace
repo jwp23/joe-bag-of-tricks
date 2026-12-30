@@ -15,15 +15,36 @@
 # Single source of truth for the workspace location, so task-brief and
 # review-package cannot drift to different directories.
 #
-# Usage: sdd-workspace
+# The repository is the current directory's (see sdd-repo). -C DIR runs as if
+# started in DIR, the way git -C does: a caller working on another worktree
+# needs no `cd DIR ;` prefix, a compound command harnesses cannot allowlist.
+#
+# Usage: sdd-workspace [-C DIR]
 set -euo pipefail
+
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd -- "$2"
+  shift 2
+fi
+
+[ $# -eq 0 ] || { echo "usage: sdd-workspace [-C DIR]" >&2; exit 2; }
 
 # Physical path, spelled the way pwd -P spells paths: on Git Bash, rev-parse
 # prints C:/Users/... while pwd prints /c/Users/..., and callers comparing
 # this against pwd-derived paths need both in the same form.
-root=$(CDPATH='' cd -- "$(git rev-parse --show-toplevel)" && pwd -P)
+# Two steps, so a failing sdd-repo stops the script instead of handing cd an
+# empty path.
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages.
+toplevel=$("${BASH:-bash}" "$here/sdd-repo")
+root=$(CDPATH='' cd -- "$toplevel" && pwd -P)
 dir="$root/.joe-bag-of-tricks/sdd"
-mkdir -p "$dir"
+mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ] \
+  || { echo "sdd-workspace: $dir is not a writable directory" >&2; exit 2; }
 # Create-only: a repo may commit its own .gitignore here; overwriting it would
 # revert that on every run.
 [ -e "$dir/.gitignore" ] || printf '*\n' > "$dir/.gitignore"

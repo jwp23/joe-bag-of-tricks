@@ -3,7 +3,7 @@
 **Load this reference when:** creating an agent definition, or making a behavior-changing edit to
 one — before you write it, and again to verify it.
 
-The cycle is the one in `testing-skills-with-subagents.md` (writing-skills directory): RED watch
+The cycle is the one in `testing-skills-with-subagents.md` (writing-skills `references/` directory): RED watch
 it fail, GREEN watch it comply, REFACTOR close the loophole the fix opens. Read that file for the
 cycle itself, pressure-scenario construction, and rationalization tables. This file covers only
 what changes when the thing under test is an **agent**: it holds real tools, runs at a pinned

@@ -65,3 +65,5 @@ have fought upstream's at every section, and every future sync would re-fight it
 same document, one of them the author's own, is the overhead ADR-003 measured as buying nothing.
 
 > Supersedes ADR-003 in part (spec-document review); ADR-003's plan-review decision stands.
+>
+> Superseded (in part) 2026-12-29 by ADR-010 (first message, small-change handling).

@@ -17,15 +17,22 @@ if [ $# -ne 1 ]; then
 fi
 
 task_id=$1
+# An exported CDPATH would make `cd` resolve relative paths somewhere else.
+unset CDPATH
 sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
+
+# BASE comes from the same repository the brief is written into. Resolve it
+# before claiming, so a wrong directory leaves the bead unclaimed.
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages.
+repo=$("${BASH:-bash}" "$sdd/sdd-repo" --with-commit)
+base=$(git -C "$repo" rev-parse --verify HEAD)
 
 bd update "$task_id" --claim --json >/dev/null
 
-# Invoke via bash rather than direct exec: some extractors (Python zipfile)
-# strip Unix exec bits when unpacking marketplace packages.
 out=$("${BASH:-bash}" "$sdd/task-brief" "$task_id")
 brief=$(printf '%s\n' "$out" | sed -n 's/^wrote \(.*\): [0-9][0-9]* lines$/\1/p')
 [ -n "$brief" ] || { echo "task-brief did not report a path: $out" >&2; exit 1; }
 
 echo "brief: $brief"
-echo "base: $(git rev-parse HEAD)"
+echo "base: $base"
