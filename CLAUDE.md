@@ -121,7 +121,7 @@ Before commit: `betterleaks git --pre-commit --staged --redact` (hard fail) ·
 `claude plugin validate plugins/joe-magic-sonar` ·
 `.claude/scripts/check-context-budget.sh` (always-loaded token budget) ·
 `.claude/scripts/check-skill-size.sh` (every SKILL.md under 20,000 bytes) ·
-`.claude/scripts/verify-skills-load.sh` (every skill loads; billed, so run it deliberately).
+`.claude/scripts/verify-skills-load.sh` (every skill loads; billed). It can also be run on its own at any time.
 No markdown/shell/JS linters wired — upstream lints only its evals/, which is a gitignored clone
 of a separate repo this fork does not carry (docs/adr/006-defer-behavioral-evals.md).
 The **only** PR CI check is a **blocking SonarCloud quality gate** (a GitHub App integration — there

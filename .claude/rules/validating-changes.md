@@ -20,8 +20,8 @@ scopes to code test suites; it is not a licence to skip that.
   the stream tail for each failure). Runs `replaced` skills first, then `patched`, then the rest,
   per the `State` column of `docs/customizations.md`. Use `--only <name>` while iterating on one
   skill and `--tier diverged` for the fork-owned ones; the bare command covers all 23.
-  **One model call per skill — it is billed**, which is why it is an explicitly-run gate and not
-  a git pre-commit hook.
+  **One model call per skill — it is billed.** Run it when committing; it can also be run
+  deliberately at any other time. It is not wired as a git pre-commit hook.
   `--plugin-dir <path>` points the same gate at any plugin root — use it to verify
   `plugins/joe-magic-bootstrap` rather than replicating the probe by hand. The namespace asserted
   in the `Skill` tool_use is read from that plugin's `.claude-plugin/plugin.json` `name`.
