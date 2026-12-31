@@ -67,7 +67,7 @@ GitHub Actions CI runs secret scanning, the same Rust checks, plus `cargo test -
 See `docs/decisions/pre-commit-suite.md` and `docs/decisions/ci-pipeline.md` (read when reviewing or changing the pre-commit/CI setup).
 
 ## Reference Documents
-**IMPORTANT:** Before starting any task, identify which docs below are relevant and read them first. Load the full context before making changes.
+Read a doc below before doing the work its "Read when" describes.
 - `docs/code-style-guide.md` — Read when writing or reviewing code. Examples and anti-patterns for the five style principles.
 - `docs/adr/*.md` — Read when making a decision related to an existing ADR.
 - `docs/decisions/*.md` — Read when working in an area covered by an existing decision.
@@ -133,7 +133,7 @@ Branch naming: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `test/` + short 
 ## Worktrees
 For extensive changes, use git worktrees in `.worktrees/` (project-local, hidden). Always use this location — do not ask.
 ## Completing Work
-When implementation is complete and tests pass, YOU MUST invoke the `finishing-a-development-branch` skill via the Skill tool — it dispatches the pr-creator agent for push/PR/CI; the pr-merger agent handles approved merges.
+When implementation is complete and tests pass, YOU MUST invoke the `finishing-a-development-branch` skill via the Skill tool — it handles push/PR/CI; the pr-merger agent handles approved merges.
 ## Merge Policy
 Merges use squash with no body, and delete the branch on merge.
 ## Session Completion
