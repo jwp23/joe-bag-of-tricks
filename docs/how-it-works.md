@@ -14,6 +14,10 @@ instructions, so read "does" as "is instructed to do" unless a script enforces i
 Blue is a decision you make. Yellow is an automatic check that can send work back. Everything else
 runs by itself.
 
+**↻ marks a loop.** An orange box holds steps that repeat, and the thick orange arrow goes back to
+the start. A ↻ inside a single step means that step has its own loop; [§3](#3-the-loops) opens
+each one up.
+
 ```mermaid
 flowchart TD
     idea([You describe an idea]) --> brainstorm[Brainstorming: read code, ask, offer approaches]
@@ -30,34 +34,48 @@ flowchart TD
 
     yes --> direct[Direct: this session builds it test-first]
     task --> direct
-    choose -->|native| native[Native: this session builds every task]
-    choose -->|subagent-driven| sdd[Subagent-driven: fresh implementer per task]
+    choose -->|native| native
+    choose -->|subagent-driven| sdd
     beads([You hand over independent beads]) --> parallel[Parallel: one worktree and implementer per item]
 
-    sdd --> taskreview[Task review and fix loop, every task]
-    taskreview --> final[Whole-branch review]
-    native --> final
-    parallel --> branchreview[Task review and fix loop, every branch]
+    subgraph nativeloop[" "]
+        native[Native: this session builds the task] --> nativetest[Tests must pass]
+        nativetest ==>|↻ repeat for each task| native
+    end
+    subgraph sddloop[" "]
+        sdd[Subagent-driven: fresh implementer builds the task] --> taskreview[↻ Task review and fixes, up to 5 rounds]
+        taskreview ==>|↻ repeat for each task| sdd
+    end
+
+    nativetest -->|all tasks done| final[Whole-branch review]
+    taskreview -->|all tasks done| final
+    parallel --> branchreview[↻ Task review and fixes, up to 5 rounds per branch]
     branchreview --> security[Security review]
     direct --> dsecurity[Security review]
 
     dsecurity --> pr[Open PR]
-    pr --> prci[CI loop, then CodeRabbit if installed]
+    pr --> prci[↻ CI fixes until green, then CodeRabbit if installed]
     prci --> mergeok[You approve the merge]
     mergeok --> merger[pr-merger]
 
     final --> shepherd[branch-shepherd: push and open PRs]
     security --> shepherd
-    shepherd --> trainci[CI loop, CodeRabbit if installed, combined-behaviour check]
-    trainci --> automerge[branch-shepherd merges]
+    shepherd --> trainci
+    subgraph train[" "]
+        trainci[↻ CI fixes, up to 3 attempts, CodeRabbit if installed, combined-behaviour check] --> automerge[branch-shepherd merges]
+        automerge ==>|↻ repeat for each branch| trainci
+    end
 
     merger --> done([Merged, main checked, worktree removed])
-    automerge --> done
+    automerge -->|all branches done| done
 
     classDef human fill:#cfe2ff,stroke:#1f5fbf,color:#0b2447
     classDef gate fill:#fff0b3,stroke:#a67c00,color:#3d2e00
     class yes,task,approve,choose,mergeok human
-    class builder,taskreview,final,branchreview,security,dsecurity,prci,trainci gate
+    class builder,nativetest,taskreview,final,branchreview,security,dsecurity,prci,trainci gate
+    classDef loop fill:#fff7ef,stroke:#d9660a,stroke-width:2px,color:#5c2a00
+    class nativeloop,sddloop,train loop
+    linkStyle 15,17,31 stroke:#d9660a,stroke-width:4px
 ```
 
 A quick, clear request ("make the icon blue") skips the approval steps and is simply done.
@@ -169,17 +187,25 @@ it ([ADR-003](adr/003-self-review-plan-spec-independent-review-code.md)).
 ### Fix loop
 
 ```mermaid
-flowchart LR
-    review[Task review] -->|clean| close[Close the bead]
-    review -->|finding| early[Rounds 1-3: same implementer]
-    early --> rereview[Scoped re-review]
-    late[Rounds 4-5: fresh implementer, one tier up] --> rereview
-    rereview -->|fixed| close
-    rereview -->|open after round 1 or 2| early
-    rereview -->|open after round 3 or 4| late
-    rereview -->|open after round 5| rule[Adjudicator rules]
+flowchart TD
+    review[Task review] -->|clean| close([Close the bead])
+    review -->|finding| fix
+
+    subgraph loop[" "]
+        fix[Fix the findings<br/>Rounds 1-3: same implementer<br/>Rounds 4-5: fresh implementer, one tier up] --> rereview{Scoped re-review: all fixed?}
+        rereview ==>|↻ no: repeat, up to 5 rounds| fix
+    end
+
+    rereview -->|yes| close
+    rereview -->|no, after round 5| rule[Adjudicator rules once]
     rule --> park[Record it, then park it or carry it into the next task]
     park --> close
+
+    classDef gate fill:#fff0b3,stroke:#a67c00,color:#3d2e00
+    class review,rereview gate
+    classDef loop fill:#fff7ef,stroke:#d9660a,stroke-width:2px,color:#5c2a00
+    class loop loop
+    linkStyle 3 stroke:#d9660a,stroke-width:4px
 ```
 
 - **Runs when:** the task review finds a spec failure, a Critical or Important finding, or a
@@ -351,6 +377,6 @@ Before you commit:
 
 1. Check each changed statement against its source file, not against memory or this page.
 2. Search this page and `workflow-guide.md` for the old number, model, or name.
-3. Look at both diagrams rendered on the GitHub branch. The first one must still make sense to
+3. Look at both diagrams rendered on the GitHub branch. Draw every loop as described in §1. The first one must still make sense to
    someone who reads nothing else.
 4. Keep detail in the source files. This page says what happens and links to how.
