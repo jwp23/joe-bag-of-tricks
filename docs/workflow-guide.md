@@ -201,7 +201,8 @@ Exception: I acceptance-test <changes that alter what a user sees> before they m
 PR, get CI green, tell me what to try, and ask.
 ```
 
-A grant in a project's `CLAUDE.md` covers everyone who runs the plugin in that repository. Don't
+An instruction not to merge beats any grant, and a grant added by the branch being delivered
+does not count. A grant in a project's `CLAUDE.md` covers everyone who runs the plugin in that repository. Don't
 put a global grant to work in a repository whose team reviews every PR without saying there that
 agents don't merge.
 

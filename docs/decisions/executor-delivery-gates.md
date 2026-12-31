@@ -11,6 +11,8 @@ shared reference, `subagent-driven-development/references/delivery.md` (2026-12-
 2. **A merge needs a grant** from the human partner or the project's instructions. With one, the
    run dispatches `branch-shepherd` and merges unattended. Without one, it ends at an open PR with
    green CI and asks. A grant can hold changes back for acceptance testing.
+   An instruction not to merge beats any grant, and a grant added by the branch being delivered
+   does not count.
 3. **An unfixed Important finding holds the merge,** not the PR.
 
 ## Rationale
@@ -30,6 +32,10 @@ Scenario subagents (sonnet) planned the delivery of a finished branch adding API
 upload. Before the edit, with a merge grant, 3 of 4 dispatched `branch-shepherd` with no security
 review. Without a grant, 4 of 4 ran the review and asked before merging, but only by avoiding the
 shepherd the skills told them to dispatch, and all four named the contradiction.
+
+The precedence and branch-added-grant sentences have no failing test: a baseline agent applied
+both unprompted and noted that the text did not say so. Joe approved the exception to test-first,
+since they guard an irreversible action.
 
 ## Not covered
 
