@@ -70,19 +70,5 @@ When the final whole-branch review is clean and its fixes are merged, delete
 the SDD workspace (`rm -rf "$(git rev-parse --show-toplevel)/.joe-bag-of-tricks/sdd"`)
 — bd and git history are the record now.
 
-Dispatch the `joe-bag-of-tricks:branch-shepherd` agent with this one branch (its worktree path,
-the PR number if one already exists, and the deferred minors and parked findings for the PR
-description's "Deferred items") to run finishing-a-development-branch's tail —
-push, PR, CI, CodeRabbit, squash-merge, cleanup — unattended, rather than conducting it
-yourself step by step. **Dispatch it in the background** and keep working while it runs; it
-reports back one outcome line for the branch.
-
-If that line is `BLOCKED: CI failure, reproduces locally: …`, dispatch
-`joe-bag-of-tricks:debugger` with the shepherd's diagnosis and the worktree path, then dispatch
-the shepherd for the branch again. If it is `BLOCKED: CI failure, does not reproduce locally: …`,
-the line names a difference between CI and this machine; take it to your human partner — a
-stronger model meets the same wall.
-
-For interactive, step-by-step delivery instead — watching each stage and deciding as you go —
-use finishing-a-development-branch directly; its procedure is what branch-shepherd runs on
-your behalf.
+Then deliver the branch: read [delivery.md](delivery.md) and follow it. It
+decides whether you may merge and holds the security review the branch needs first.

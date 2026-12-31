@@ -58,7 +58,10 @@ flowchart TD
     prci --> mergeok[You approve the merge]
     mergeok --> merger[pr-merger]
 
-    final --> shepherd[branch-shepherd: push and open PRs]
+    final --> psecurity[Security review]
+    psecurity --> grant{Merge granted?}
+    grant -->|yes| shepherd[branch-shepherd: push and open PRs]
+    grant -->|no| pr
     security --> shepherd
     shepherd --> trainci
     subgraph train[" "]
@@ -72,24 +75,25 @@ flowchart TD
     classDef human fill:#cfe2ff,stroke:#1f5fbf,color:#0b2447
     classDef gate fill:#fff0b3,stroke:#a67c00,color:#3d2e00
     class yes,task,approve,choose,mergeok human
-    class builder,nativetest,taskreview,final,branchreview,security,dsecurity,prci,trainci gate
+    class builder,nativetest,taskreview,final,branchreview,security,dsecurity,psecurity,prci,trainci gate
     classDef loop fill:#fff7ef,stroke:#d9660a,stroke-width:2px,color:#5c2a00
     class nativeloop,sddloop,train loop
-    linkStyle 15,17,31 stroke:#d9660a,stroke-width:4px
+    linkStyle 15,17,34 stroke:#d9660a,stroke-width:4px
 ```
 
 A quick, clear request ("make the icon blue") skips the approval steps and is simply done.
 
-The diagram shows the usual delivery for each path. Direct work can also go to `branch-shepherd`,
-and planned work can be delivered step by step instead.
+The diagram shows the usual delivery for each path. Direct work can also go to `branch-shepherd`.
+Planned work merges unattended only when you or the project's instructions have granted the merge
+([how to grant it](workflow-guide.md#letting-planned-work-merge-on-its-own)).
 
 ### The four execution paths
 
 | Path | Who writes the code | Reviewed during the work | Reviewed at the end | Usual delivery |
 |---|---|---|---|---|
 | **Direct** (a single bead) | This session | No separate reviewer | Security review; a code review where `requesting-code-review` applies | Step by step; you approve the merge |
-| **Native** | This session | No separate reviewer; tests gate each task | Whole-branch review | `branch-shepherd`, which merges |
-| **Subagent-driven** | A fresh agent per task | Task review after every task | Whole-branch review | `branch-shepherd`, which merges |
+| **Native** | This session | No separate reviewer; tests gate each task | Whole-branch review; security review | `branch-shepherd` with a merge grant; otherwise step by step |
+| **Subagent-driven** | A fresh agent per task | Task review after every task | Whole-branch review; security review | `branch-shepherd` with a merge grant; otherwise step by step |
 | **Parallel** | A fresh agent per branch, 4-5 at once by default | Task review on every branch | Security review | `branch-shepherd`, which merges |
 
 On the direct path, a session already carrying a lot of context hands the bead to a dispatched
@@ -251,15 +255,13 @@ flowchart TD
 | Author's own check | No | Yes | Yes | Yes | Yes |
 | Task review: spec and quality | Yes | No | No | Every task | Every branch |
 | Whole-branch review | Yes | No¹ | Yes | Yes | No |
-| Security review | Yes | Yes | **No²** | **No²** | Yes, per branch or per batch |
+| Security review | Yes | Yes | Yes | Yes | Yes, per branch or per batch |
 | CI | Yes | Yes | Yes | Yes | Yes |
 | CodeRabbit, if installed | Yes | Yes | Yes | Yes | Yes |
 | Combined-behaviour check | Yes | No | One branch, so none | One branch, so none | Yes |
 
 ¹ `requesting-code-review` asks for a review of a major feature and before a merge to main, using
 the same reviewer template. No step in the direct path dispatches it.
-
-² See [known gaps](#known-gaps).
 
 What each review can miss:
 
@@ -272,12 +274,8 @@ What each review can miss:
 
 ### Known gaps
 
-- **Planned work can merge without a security review.** The review is Step 1.5 of
-  `finishing-a-development-branch`, and parallel work asks for its own. `subagent-driven-development`
-  and `executing-plans` never ask for one, and `branch-shepherd` starts after that step. Those
-  paths get only the whole-branch reviewer's general "Security concerns?" question.
-- **Planned work gives two answers on merging.** Both executors list a merge as something to ask
-  you about first, then tell the controller to dispatch `branch-shepherd`, which merges unattended.
+- **Parallel work merges without checking for a grant.** `dispatching-parallel-agents` dispatches
+  `branch-shepherd`, which merges unattended, whether or not anyone granted the merge.
 
 ## 5. Decisions, escalation, and memory
 
@@ -287,7 +285,8 @@ During planned work, only these four wait for you:
 
 1. An irreversible or destructive operation.
 2. A security-sensitive action.
-3. A side effect outside the worktree that normally needs your approval.
+3. A side effect outside the worktree that normally needs your approval, including a merge nobody
+   granted.
 4. A plan so broken that every path forward is a guess.
 
 For anything else, the controller decides and records a `Ruling:` on the bead with the reason and
@@ -331,14 +330,14 @@ and found nothing.
 | Unit of work | A bd task with its own tests, sized for one review | |
 | Source of truth | The epic and living design doc for intent; bd for progress; git for code | |
 | Design before code | Required, with your approval, except for quick clear requests or when you opt out | |
-| Your decisions | Approach, design, features, tasks, and execution method; the merge on the direct path | |
-| Work done without you | Planned work runs from task approval to merge, apart from four stop conditions | |
+| Your decisions | Approach, design, features, tasks, and execution method; the merge, unless you granted it | |
+| Work done without you | Planned work runs from task approval to a green PR, or to merge with a grant, apart from four stop conditions | |
 | Context isolation | Fresh context per task or branch; direct and native work share the session | |
 | Parallelism | One worktree per independent item; one writer per worktree | |
 | Model choice | Cheapest tier that fits, by role; escalates on events, not feel | |
 | Test discipline | Test first, with the failure observed | |
 | Independent review | Per task, per branch, or once at the end, depending on path | |
-| Security review | Direct and parallel paths; missing from the planned paths | |
+| Security review | Every path, once per branch or batch | |
 | Retry limits | 5 fix rounds; 3 CI attempts; 1 whole-branch fix round; 3 failed debugging fixes | |
 | When retries run out | Stronger agent, then a one-time ruling; blocked branches are reported | |
 | Disagreements | An adjudicator with fresh context, called by four triggers | |

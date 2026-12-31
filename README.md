@@ -82,6 +82,8 @@ These skills encode `joe-bag-of-tricks`' opinionated workflow. They assume:
 
 They are language-agnostic where it matters (test/build commands are detected per project), so they work on non-Rust projects.
 
+Subagent-driven and native runs merge their own PRs only when you [grant it](docs/workflow-guide.md#letting-planned-work-merge-on-its-own).
+
 ## Repository layout
 
 ```

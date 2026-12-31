@@ -153,8 +153,9 @@ tier was cut too far — not a hunch, not a preference.
 
 ## 4. Delivery
 
-Whichever fork produced it, a review-clean branch goes to **branch-shepherd** — one branch from
-an SDD run, or the accumulated train from a parallel batch. You dispatch it once, in the
+A review-clean branch goes to **branch-shepherd** — one branch from an SDD or native run whose
+merge you have granted, or the accumulated train from a parallel batch. SDD and native runs get a
+security review first. Without a grant they stop at an open PR with green CI and ask you. You dispatch it once, in the
 background, and it runs the whole tail unattended. It pushes every branch and opens every PR
 first (conventional-commit title, brief summary), so CI runs in parallel. Then, per branch, in
 order:
@@ -184,6 +185,33 @@ failed) and any escalations.
 - **Decision-record classification** — record-decision asks whether a choice is an ADR
   (architecture, language/framework, testing strategy, CI/CD design) or a decision doc (tool
   choice, naming, config, pre-commit setup) whenever it's uncertain.
+
+### Letting planned work merge on its own
+
+An SDD or native run squash-merges unattended only if you grant it. For a standing grant, put this
+in the project's `CLAUDE.md`, or in `~/.claude/CLAUDE.md` to cover every project:
+
+```markdown
+## Merging
+
+Standing grant: when working through the joe-bag-of-tricks workflow you may commit, push,
+open PRs and squash-merge feature branches without asking. Never on `main`.
+
+Exception: I acceptance-test <changes that alter what a user sees> before they merge. Open the
+PR, get CI green, tell me what to try, and ask.
+```
+
+Edit the exception to fit, or delete it. For one run only, say so when you pick the execution
+method: "merge it when it's green". To hold one run back under a standing grant, say "don't merge,
+I want to try it first".
+
+Two things outside the plugin can still stop an unattended merge:
+
+- A permission prompt. Allow the delivery commands in the project's `.claude/settings.json`, for
+  example `"Bash(git push:*)"` and `"Bash(gh pr *)"` under `permissions.allow`.
+- A GitHub branch rule that requires an approving review.
+
+Parallel batches merge through `branch-shepherd` whether or not you granted it.
 
 ## 5. What You See During an Autonomous Run
 
@@ -223,8 +251,8 @@ gh pr list             # What's open, and its CI/mergeable state
 
 - An irreversible or destructive operation.
 - A security-sensitive action.
-- A side effect outside the worktree that norms say to ask about first: a merge, a push to a
-  shared branch, a publish.
+- A side effect outside the worktree that norms say to ask about first: a merge you haven't
+  granted, a push to a shared branch, a publish.
 - A plan so broken that every path forward is a guess.
 
 Everything else is decided and recorded, not asked: tasks that contradict each other, a finding
