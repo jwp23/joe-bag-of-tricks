@@ -40,8 +40,9 @@ final-review findings: subagent-driven-development dispatches one fix subagent a
 a scoped re-review; executing-plans fixes them itself, test first.
 
 An Important finding still unfixed needs your human partner's approval to defer.
-Without it the branch has no grant: open the PR, leave it unmerged, and put the
-finding and the question in your final message.
+Without it the branch has no grant: open the PR with
+finishing-a-development-branch from Step 3, leave it unmerged, and put the finding
+and the question in your final message.
 
 ## The `branch-shepherd` route
 

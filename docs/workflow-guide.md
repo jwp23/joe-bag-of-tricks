@@ -201,14 +201,22 @@ Exception: I acceptance-test <changes that alter what a user sees> before they m
 PR, get CI green, tell me what to try, and ask.
 ```
 
+A grant in a project's `CLAUDE.md` covers everyone who runs the plugin in that repository. Don't
+put a global grant to work in a repository whose team reviews every PR without saying there that
+agents don't merge.
+
 Edit the exception to fit, or delete it. For one run only, say so when you pick the execution
 method: "merge it when it's green". To hold one run back under a standing grant, say "don't merge,
 I want to try it first".
 
 Two things outside the plugin can still stop an unattended merge:
 
-- A permission prompt. Allow the delivery commands in the project's `.claude/settings.json`, for
-  example `"Bash(git push:*)"` and `"Bash(gh pr *)"` under `permissions.allow`.
+- A permission prompt. You can allow the delivery commands in `.claude/settings.local.json`, which
+  stays on your machine: under `permissions.allow`, `"Bash(git push -u origin:*)"`,
+  `"Bash(gh pr create:*)"`, `"Bash(gh pr view:*)"`, `"Bash(gh pr checks:*)"` and
+  `"Bash(gh pr merge:*)"`. An allowed command runs without a prompt in every session, granted or
+  not, and a prefix rule does not restrict the flags that follow it. Protect `main` on GitHub
+  against force pushes and deletion as the backstop.
 - A GitHub branch rule that requires an approving review.
 
 Parallel batches merge through `branch-shepherd` whether or not you granted it.

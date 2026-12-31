@@ -276,6 +276,8 @@ What each review can miss:
 
 - **Parallel work merges without checking for a grant.** `dispatching-parallel-agents` dispatches
   `branch-shepherd`, which merges unattended, whether or not anyone granted the merge.
+- **Late commits are not security-reviewed.** CI fixes, CodeRabbit suggestions and conflict
+  resolutions that `branch-shepherd` commits after the review merge without a second one.
 
 ## 5. Decisions, escalation, and memory
 
