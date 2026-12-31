@@ -85,7 +85,10 @@ A quick, clear request ("make the icon blue") skips the approval steps and is si
 
 The diagram shows the usual delivery for each path. Direct work can also go to `branch-shepherd`.
 Planned work merges unattended only when you or the project's instructions have granted the merge
-([how to grant it](workflow-guide.md#letting-planned-work-merge-on-its-own)).
+([how to grant it](workflow-guide.md#letting-planned-work-merge-on-its-own)). An instruction not to
+merge beats a grant, a grant added by the branch being delivered doesn't count, and a grant can hold
+some changes back for you to acceptance-test. An Important security finding left unfixed also holds
+the merge: the PR opens and waits for you to approve deferring it.
 
 ### The four execution paths
 
@@ -104,7 +107,8 @@ Sources: [brainstorming](../plugins/joe-bag-of-tricks/skills/brainstorming/SKILL
 [executing-plans](../plugins/joe-bag-of-tricks/skills/executing-plans/SKILL.md),
 [subagent-driven-development](../plugins/joe-bag-of-tricks/skills/subagent-driven-development/SKILL.md),
 [dispatching-parallel-agents](../plugins/joe-bag-of-tricks/skills/dispatching-parallel-agents/SKILL.md),
-[finishing-a-development-branch](../plugins/joe-bag-of-tricks/skills/finishing-a-development-branch/SKILL.md)
+[finishing-a-development-branch](../plugins/joe-bag-of-tricks/skills/finishing-a-development-branch/SKILL.md),
+[delivery](../plugins/joe-bag-of-tricks/skills/subagent-driven-development/references/delivery.md)
 
 ## 2. Who does the work
 
@@ -332,7 +336,7 @@ and found nothing.
 | Unit of work | A bd task with its own tests, sized for one review | |
 | Source of truth | The epic and living design doc for intent; bd for progress; git for code | |
 | Design before code | Required, with your approval, except for quick clear requests or when you opt out | |
-| Your decisions | Approach, design, features, tasks, and execution method; the merge, unless you granted it | |
+| Your decisions | Approach, design, features, tasks, and execution method; the merge, unless you granted it; deferring an unfixed Important security finding | |
 | Work done without you | Planned work runs from task approval to a green PR, or to merge with a grant, apart from four stop conditions | |
 | Context isolation | Fresh context per task or branch; direct and native work share the session | |
 | Parallelism | One worktree per independent item; one writer per worktree | |
