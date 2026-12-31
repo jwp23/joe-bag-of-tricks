@@ -6,6 +6,8 @@ This repository is a plugin marketplace shipping four plugins: `joe-bag-of-trick
 
 **New to the workflow?** [`docs/workflow-guide.md`](docs/workflow-guide.md) is a hands-on-keyboard
 walkthrough — what you type, start to finish, from an idea through a merged PR.
+[`docs/how-it-works.md`](docs/how-it-works.md) shows what runs underneath: the agents, loops, and
+reviews, with an overview diagram and a profile for comparing it to other workflows.
 
 ## Want to build your own?
 
