@@ -42,9 +42,9 @@ the plan without a recorded ruling is a decision made in secret.
 
 Four things stop you, and only these: an irreversible or destructive
 operation; a security-sensitive action; a side effect outside this worktree
-that norms say you ask about first (a merge, a push to a shared branch, a
-publish); and a plan so broken that every path forward is a guess. For
-those, stop and ask.
+that norms say you ask about first (a merge nobody granted, a push to a
+shared branch, a publish); and a plan so broken that every path forward is a
+guess. For those, stop and ask.
 
 ## When to Use
 
@@ -89,7 +89,7 @@ digraph process {
     review [label="Final whole-branch review (fresh reviewer if you have one)" shape=box];
     grade [label="Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → bd note" shape=box];
     clean [label="Final review clean: delete the SDD workspace" shape=box];
-    deliver [label="Dispatch branch-shepherd, or use finishing-a-development-branch" shape=box style=filled fillcolor=lightgreen];
+    deliver [label="Deliver per delivery.md: merge authority, security review" shape=box style=filled fillcolor=lightgreen];
 
     setup -> start;
     start -> steps;
@@ -329,11 +329,10 @@ When the final review is clean and its fixes are committed, delete the SDD
 workspace (`rm -rf "$(git rev-parse --show-toplevel)/.joe-bag-of-tricks/sdd"`)
 — bd and git history are the record now.
 
-Then deliver the branch the way subagent-driven-development does: dispatch
-the `joe-bag-of-tricks:branch-shepherd` agent with this one branch and the
-deferred minors (for the PR description's "Deferred items") in the
-background, or use finishing-a-development-branch directly for interactive,
-step-by-step delivery.
+Then deliver the branch: read
+[delivery.md](../subagent-driven-development/references/delivery.md) and follow it.
+It decides whether you may merge and holds the security review the branch needs
+first.
 
 ## Common Rationalizations
 
