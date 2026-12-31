@@ -38,37 +38,11 @@ Enforce these in every step and every generated file:
 
 Read these on demand, at the step noted — don't load them all up front:
 
+- `references/assembly-and-generation.md` — read when Step 8 is confirmed. Holds Steps 9–11.
+- `references/claude-code-guidance.md` — read before Step 1. Anthropic's CLAUDE.md best practices (what to include, imports, file hierarchy) and when to use a rule, skill, subagent, hook, or plugin.
 - `references/gold-standard-example.md` — read at Step 9 (Assembly & Review) and Step 10 (generating `.claude/` files). Shows the target quality bar: a full CLAUDE.md, AGENTS.md, and rule-file set. Match the quality; never copy the content into a real project.
 - `references/stack-references.md` — read at Step 2 (Tech Stack). Formatter/linter commands, doc links, and idiom deltas for common stacks (Node/TS, Python, Go, Rust, Bash, Terraform, Helm/K8s), used as defaults to propose rather than blank questions to ask.
 - `references/output-format.md` — read before Step 9 (Assembly). How to present generated files, tone inside them, and the line-budget discipline.
-
-## Official CLAUDE.md Best Practices (Anthropic — authoritative)
-
-CLAUDE.md loads at the start of every session, so include only what applies broadly; for knowledge relevant only sometimes, use a skill instead so Claude loads it on demand, or a path-scoped rule (`paths:` frontmatter) when the knowledge is tied to specific files rather than an invocable workflow. Keep it short and human-readable. State each rule plainly with its reason; reserve emphasis for the one or two rules that have measurably been skipped, since a file where everything is critical marks nothing as critical. Check it into git so the team contributes; it compounds in value. CLAUDE.md is for deliberately authored, stable, team-wide context — Claude Code's auto-memory now captures learned patterns and corrections on its own, so don't try to make CLAUDE.md (or a rule) a running log of every discovery; reserve it for what the team has decided should always be true.
-
-| Include | Exclude |
-| --- | --- |
-| Bash commands Claude can't guess | Anything Claude can figure out by reading code |
-| Code-style rules that differ from defaults | Standard language conventions Claude already knows |
-| Testing instructions and preferred test runners | Detailed API docs (link instead) |
-| Repository etiquette (branch naming, PR conventions) | Information that changes frequently |
-| Architectural decisions specific to the project | Long explanations or tutorials |
-| Dev-environment quirks (required env vars, non-interactive flags) | File-by-file descriptions of the codebase |
-| Common gotchas / non-obvious behaviors | Self-evident practices like "write clean code" |
-
-Diagnostics: if Claude keeps violating a rule that exists, the file is probably too long and the rule is lost in noise — prune. If Claude asks about something CLAUDE.md already covers, the phrasing is ambiguous — tighten it. Treat CLAUDE.md like code: review it when things go wrong, prune regularly, and verify a change by watching whether Claude's behavior actually shifts.
-
-**Imports:** `@path/to/file.md` (recursive up to 5 levels) — loads at launch, same as inline content, so use it for what must always be present, not for progressive disclosure. **File hierarchy, loaded in order:** `~/.claude/CLAUDE.md` (personal global) → `./CLAUDE.md` (project, committed) → `./CLAUDE.local.md` (personal, gitignored) → parent dirs (monorepos) → child dirs (on demand). `.claude/rules/*.md` auto-load alongside CLAUDE.md unless scoped with `paths:` frontmatter (a YAML list of glob patterns), in which case a rule loads only when Claude touches a matching file.
-
-## Skills, Subagents, Rules, and Plugins (When, Where, How)
-
-- **Rule** — always-loaded project context split out of CLAUDE.md by topic, at the same priority. Lives at `.claude/rules/<name>.md` (subdirectories allowed). Loads unconditionally by default; add `paths:` frontmatter — a YAML list of glob patterns — to scope a rule so it only loads when Claude works with a matching file, instead of consuming budget every session.
-- **Skill** — on-demand knowledge or an invocable workflow. Lives at `.claude/skills/<name>/SKILL.md` with frontmatter (`name`, `description`, optional `disable-model-invocation`). Loads only when invoked (`/name`) or when its description matches the task. Reach for skills first for anything repeatable; keep the body lean and split bulk into supporting files.
-- **Subagent** — an isolated worker with its own context window, tools, and prompt; returns only a summary. Lives at `.claude/agents/<name>.md` with frontmatter (`name`, `description`, `tools`, optional `model`). Use to protect the main context during heavy reads or specialized focus.
-- **Hook** — deterministic automation on a lifecycle event. Use for what must happen every time, with zero exceptions; CLAUDE.md instructions are advisory by comparison.
-- **Plugin** — the packaging layer that bundles skills, hooks, subagents, and MCP into one installable unit (skills namespaced as `/plugin:skill`). A plugin repo is a directory with a `.claude-plugin/plugin.json` manifest; all component dirs (`skills/`, `agents/`, `hooks/`, `commands/`) sit at the root, never inside `.claude-plugin/`. Plugin-distributed subagents **ignore** `hooks`, `mcpServers`, and `permissionMode` frontmatter — such agents must live in `.claude/agents/`. Start standalone in `.claude/`; convert to a plugin when a second consumer appears. Full spec: `https://code.claude.com/docs/en/plugins`.
-
-The split in one line: CLAUDE.md and unscoped rules are always-on context, path-scoped rules are conditionally-on context, skills are on-demand context, subagents are isolation, hooks are deterministic automation, plugins are distribution.
 
 ## Workflow Steps
 
@@ -91,7 +65,7 @@ Wait for the user before proceeding.
 
 ### Step 3 — Extension Strategy (Rules, Skills, Subagents, Plugins)
 
-Establish this early, because it determines how every downstream step is written. Don't assume the user already knows Claude Code's extension model, and don't assume any particular tool or skill already exists — explain the Rule vs. Skill vs. Subagent distinction (above) in plain terms, then ask what this project actually has or wants.
+Establish this early, because it determines how every downstream step is written. Don't assume the user already knows Claude Code's extension model, and don't assume any particular tool or skill already exists — explain the Rule vs. Skill vs. Subagent distinction (`references/claude-code-guidance.md`) in plain terms, then ask what this project actually has or wants.
 
 Ask, in one batched message:
 
@@ -164,58 +138,12 @@ For every other detailed doc, SOP, or architecture guide, ask the user for: (1) 
 
 In the generated CLAUDE.md, the **Reference Documents** section must open with this exact instruction:
 
-> **IMPORTANT:** Before starting any task, identify which docs below are relevant and read them first. Load the full context before making changes.
+> Read a doc below before doing the work its "Read when" describes.
 
 Then list each document (plain path, no `@`) with its own "read when" trigger and a one-line summary, using descriptive file names throughout. If the user has no reference docs yet, propose descriptively-named placeholders (`docs/architecture.md`, `docs/api-conventions.md`, `docs/deployment.md`).
 
 Wait for the user before proceeding.
 
-### Step 9 — Assembly & Review
+### Steps 9–11 — Assembly, Generation, and Delivery
 
-Read `references/output-format.md` and `references/gold-standard-example.md` before drafting. Assemble the complete CLAUDE.md, modeled structurally on the gold-standard example. Use this section order, omitting any section the project doesn't need:
-
-```
-# Project Name
-[1–2 line description] — @import top-level agent/tooling files (e.g., @AGENTS.md) if present
-## Tech Stack            [concise list + versions; link deep detail]
-## What This Project Does
-## What This Project Does NOT Do
-## <project-specific tooling/gotchas>   [commands + quirks Claude can't guess]
-## Code Style            [deltas only, from Step 4]
-## Testing               [test command + red/green TDD, from Step 5]
-## Git Workflow          [from Step 6]
-## Dependencies          [lockfile/pinning, from Step 6]
-## Pre-commit & CI       [commands, from Step 7]
-## Reference Documents   [exact IMPORTANT line + triggers, from Step 8]
-## Project Structure     [point to docs/architecture.md; don't inline the map]
-```
-
-**In plugin-repo mode**, the CLAUDE.md targets plugin authoring. Keep the same spine, and add a concise **Plugin Authoring** section carrying only what Claude gets wrong: component dirs at the plugin root (never inside `.claude-plugin/`), `claude --plugin-dir ./<name>` to test locally, `claude plugin validate` before distribution, and a link to `https://code.claude.com/docs/en/plugins` for the manifest schema and namespacing rather than restating them. The "What This Project Does NOT Do" section should state which component types the plugin ships.
-
-**Combined line-count check:** sum CLAUDE.md + every `.claude/rules/*.md` file that has no `paths:` frontmatter (unscoped rules load every session, same as CLAUDE.md). Treat ~200 lines as a trigger to re-verify, not a hard ceiling: if the total exceeds it, re-run the earn-its-place test on every line, not just the obvious offenders. Going over is fine as long as every remaining line earns its place — only trim, move into progressive-disclosure files, or scope with `paths:` frontmatter the lines that don't. Rules with `paths:` frontmatter still deserve the same discipline, but don't count against the always-loaded budget.
-
-Make these cut/move/scope decisions yourself — assume the user doesn't know what to cut or where the line-budget tradeoffs should land, and is relying on you as the domain expert. Don't hand the review back with an open "what should I remove?" question.
-
-Present the assembled CLAUDE.md along with what you cut, moved, or scoped and why, and ask the user to confirm or push back — not to author the trim list themselves. Wait for the user.
-
-### Step 10 — Generate the `.claude/` Structure
-
-After CLAUDE.md is approved, generate the supporting files, presenting each one at a time with a one-line statement of its purpose. **Do not generate a `.claude/commands/` directory** — that pattern has merged into Skills; use skills instead.
-
-1. **`.claude/settings.json`** — permission allowlists for the safe commands identified, plus hook configuration from Step 7.
-2. **`.claude/rules/*.md`** — the team-wide rules, authored to the same best practices as CLAUDE.md (imperative, concise, command-over-prose, `IMPORTANT`/`YOU MUST` only where it counts). Adapt the gold-standard rule files (`references/gold-standard-example.md`) to this project. For any rule that only applies to a subset of files (e.g., frontend-only, API-only, infra-only conventions), add `paths:` frontmatter — a YAML list of glob patterns — so it loads only when Claude touches a matching file; leave `paths:` off rules that must apply project-wide. **Skill-tool invocations appear only for skills confirmed to exist in Step 3; otherwise the rule carries plain imperative instructions or the user's chosen alternative.**
-3. **`.claude/skills/<name>/SKILL.md`** — only if the project authors skills. If a skill-creator (or similarly-named) skill is loaded in this environment, use it to author the file rather than writing it freehand. Include YAML frontmatter (`name`, `description`; `disable-model-invocation: true` for side-effecting workflows). Keep `SKILL.md` lean; push examples and edge cases into supporting files it loads on demand.
-4. **`.claude/agents/<name>.md`** — only if the project uses subagents. Include frontmatter (`name`, `description`, scoped `tools`, optional `model`). Respect the plugin constraint from Step 3.
-
-**In plugin-repo mode**, additionally scaffold the plugin's own structure, presenting each file one at a time:
-
-- **`.claude-plugin/plugin.json`** — the manifest, emitted as a complete file: `name` (the skill namespace), `description`, and `version` (note that omitting `version` makes the git commit SHA the version). Add `author` if the user supplies one. This file is the only thing inside `.claude-plugin/`.
-- **Component directories at the plugin root** — `skills/<name>/SKILL.md`, `agents/<name>.md`, `hooks/hooks.json`, `.mcp.json` — generated only for the component types the plugin actually ships, each at the root, never under `.claude-plugin/`.
-
-If the project is packaging a plugin, note which components belong together as one installable unit and which subagents must stay in `.claude/agents/`.
-
-### Step 11 — Final Delivery
-
-Present the complete file set as a summary list (CLAUDE.md, `.claude/settings.json`, `.claude/rules/*.md`, any skills/agents, hook config; in plugin-repo mode also `.claude-plugin/plugin.json` and root-level component dirs). Then tell the user:
-
-"These files go in your project root. Run `claude` in the project directory, then `/context` to confirm CLAUDE.md and your rules loaded, and `/init` to let Claude Code detect anything additional from your codebase. As the project grows, `/doctor` (Claude Code v2.1.206+) applies these same context-engineering best practices automatically and will suggest further trims." In plugin-repo mode, add: "Test the plugin with `claude --plugin-dir ./<plugin-name>`, and run `claude plugin validate` before distributing."
+Once Step 8 is confirmed, read `references/assembly-and-generation.md` and follow it. It holds the CLAUDE.md section order, the line-count check, the `.claude/` files to generate, and the closing instructions to the user.
