@@ -59,7 +59,7 @@ doc uses `joe-bag-of-tricks` as the running example unless a rule is specific to
 - `.claude/fixtures/<skill>/` — authoring-only fixture projects and recorded run summaries used
   to test a skill against a baseline; not shipped, not eval data.
 - `docs/` (repo root) — fork-maintenance docs: customizations, upstream-sync, licensing, architecture,
-  the hands-on-keyboard workflow guide, and all ADRs (`docs/adr/`). Not shipped — not installed by
+  the hands-on-keyboard workflow guide, the how-it-works reference, and all ADRs (`docs/adr/`). Not shipped — not installed by
   `/plugin install`, but not maintainer-only either: `workflow-guide.md` is written for whoever is
   using the toolkit, day to day.
 

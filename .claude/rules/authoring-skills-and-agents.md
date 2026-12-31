@@ -32,4 +32,7 @@ behavior changes.
 testing the change in front of you, and "no TDD here" covers code test suites, not this
 discipline. Neither is a reason to skip the testing half.
 
+A behavior change to the workflow also updates `docs/how-it-works.md` in the same PR. Its "Keeping
+this document current" section maps each kind of change to the sections it affects.
+
 Full design: `docs/designs/authoring-workflow.md`.

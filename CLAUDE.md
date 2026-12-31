@@ -143,6 +143,8 @@ Read a doc below before doing the work its "Read when" describes.
   Per-file manifest: vendored/patched/replaced, with source, license, and reason(s).
 - docs/upstream-sync.md — Read when syncing an upstream release. Full no-remote tag-diff/port
   procedure and resolution by manifest state. (The /upstream-sync skill points here.)
+- docs/how-it-works.md — Read before changing workflow behavior: an agent, model tier, loop, limit,
+  review, or approval point. Update it in the same PR, per its "Keeping this document current".
 - docs/architecture.md — Read when unsure where a component belongs (root vs .claude/).
 - docs/licensing.md — Read before vendoring from any upstream. Compatibility rules and the
   attribution/NOTICE discipline for a public repo.

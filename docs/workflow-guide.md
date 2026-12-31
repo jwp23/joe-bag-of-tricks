@@ -3,7 +3,7 @@
 **Read when you want the hands-on-keyboard version** of how these skills and agents fit
 together, not the per-skill reference. Each skill's own SKILL.md is still the authority on its
 process — this walks the seams between them: what you type, what comes back, and where you get
-consulted.
+consulted. For what runs underneath (agents, loops, reviews), see [How It Works](how-it-works.md).
 
 This guide is project-agnostic. Substitute your own idea, bead IDs, and branch names —
 nothing here is specific to any one codebase.
@@ -127,7 +127,8 @@ subtly wrong plan costs more downstream than top-tier reasoning costs upfront. T
 loop (dispatch, review, close, roll up) runs on opus — well within its territory, and running
 coordination on Fable mostly buys more expensive bookkeeping. The implementer roster tops out at
 opus; Fable is not an implementer tier, and the round-4/5 escalation ladder never reaches it.
-The one place Fable participates in execution is a one-shot adjudicator, dispatched with clean
+Fable takes part in execution in two places. One is the final whole-branch review, which runs on
+the top tier available. The other is a one-shot adjudicator, dispatched with clean
 context (never as a fork — a fork inherits the full session and gets expensive fast) on
 structural triggers only: a fix-loop breaker, a finding-vs-design conflict, an
 implementer/reviewer factual contradiction, or a Critical finding touching data loss, security,
